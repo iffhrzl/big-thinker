@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Big Thinker</title>
+<meta name="description" content="Seven quick brain games, one for each star of the Big Dipper. Play them all to light it up.">
+<meta property="og:title" content="The Big Thinker">
+<meta property="og:description" content="Seven quick brain games, one for each star of the Big Dipper.">
+<link rel="icon" href="favicon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2743dc,#141b63);--low:light-dark(#14237f,#090d38);--ink:#fff9e3;--star:#ffd94d;--hot:#ff6b47;--paper:#f8f9ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:repeating-radial-gradient(circle at 68% 640px,#0000 0 118px,#ffffff1f 118px 119px) var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Unbounded,Figtree,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}[hidden]{display:none!important}
+main{flex:1;display:flex;flex-direction:column}#game{width:min(1000px,100% - 32px);margin:auto;padding:clamp(22px,3vw,40px) 0 clamp(28px,4vw,56px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<style>
+#home{flex:1;position:relative;overflow:hidden;padding-top:clamp(24px,4vw,48px)}
+header{position:relative;z-index:2;width:min(1120px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,6.4vw,68px)}header p{max-width:36ch;font-size:17px}
+.map{position:relative;z-index:1;width:min(1120px,100% - 32px);height:590px;margin:0 auto}
+.map svg.line{position:absolute;inset:0;width:100%;height:100%}.line path{fill:none;stroke:#fff9e3;stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:3 7;vector-effect:non-scaling-stroke}.line .lit{stroke:var(--star);stroke-opacity:1;stroke-width:3;stroke-dasharray:none}.line.m{display:none}
+.star{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:60px;height:60px;margin:-30px;border:0;padding:6px;background:none;border-radius:50%}
+.star svg{display:block;width:48px;height:48px;fill:#fff9e3;transition:transform .25s;overflow:visible}.star.lit svg{fill:var(--star)}.star:hover svg{transform:scale(1.35) rotate(45deg)}
+.star>span{position:absolute;width:150px;left:50%;margin-left:-75px;top:100%;text-align:center;font-size:15px;line-height:1.25}.star b{display:block;font:700 16px/1.2 Unbounded,Figtree,sans-serif;margin-bottom:3px}
+.star.t>span{top:auto;bottom:100%}.star.br>span{left:88%;top:74%;margin:0;text-align:left}.star.tr>span{top:auto;bottom:88%;margin-left:4px;text-align:left}
+.land{position:absolute;inset:auto 0 0;width:100%;height:210px;display:block}.dust{position:absolute;inset:0;width:100%;height:100%;fill:#fff9e3}
+.scope{position:absolute;z-index:1;bottom:52px;left:max(16%,calc(50% - 400px));width:210px;height:230px}
+.dust .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.25}}
+@media(max-width:640px){.map{height:690px;margin-bottom:96px}.line.d{display:none}.line.m{display:block}.star{left:calc(var(--mx)*1%);top:calc(var(--my)*1%)}.star>span,.star.t>span,.star.tr>span{width:136px;margin-left:-68px}
+.star.mr>span{left:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-left:2px;text-align:left}.star.mi>span{left:78%;top:78%;bottom:auto;margin:0;text-align:left}.star.mb>span{top:92%;bottom:auto}.star.mt>span{top:auto;bottom:92%}
+.scope{width:104px;height:114px;bottom:30px;left:auto;right:14px}.land{height:110px}}
+</style>
+<section id="home">
+<svg class="dust" id="dust" aria-hidden="true"></svg>
+<header><h1>The Big Thinker</h1><p>Seven quick brain games, one for each star of the Big Dipper. Play them all to light it up.</p></header>
+<div class="map" id="map"></div>
+<svg class="land" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120C150 40 330 60 480 130S800 190 1000 110V210H0z" fill="var(--low)" opacity=".5"/><path d="M0 165C130 105 300 110 450 165S780 205 1000 160V210H0z" fill="var(--low)"/></svg>
+<svg class="scope" viewBox="0 0 210 230" aria-hidden="true"><path d="M96 118L52 226M104 118L112 228M110 116L160 222" stroke="#fff9e3" stroke-width="7" stroke-linecap="round"/><path d="M74 172L136 172" stroke="#fff9e3" stroke-width="4"/><g transform="rotate(-38 102 104)"><rect x="6" y="94" width="26" height="22" rx="4" fill="#fff9e3"/><rect x="28" y="86" width="60" height="38" rx="4" fill="#ff6b47"/><rect x="28" y="108" width="60" height="16" rx="4" fill="#cf4526"/><rect x="84" y="78" width="100" height="54" rx="5" fill="#ff6b47"/><rect x="84" y="110" width="100" height="22" rx="5" fill="#cf4526"/><rect x="176" y="72" width="20" height="66" rx="5" fill="#fff9e3"/><rect x="104" y="78" width="10" height="54" fill="#ffd94d"/><rect x="50" y="68" width="46" height="11" rx="5" fill="#fff9e3"/></g><circle cx="103" cy="112" r="12" fill="#ffd94d"/></svg>
+</section>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:18px}.top h2{font-size:clamp(28px,5vw,44px);flex:1 1 auto}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:2px solid currentColor;background:none;font-weight:800}
+.btn.go{background:var(--hot);border-color:var(--hot);color:#10174d}.btn:hover{transform:translateY(-2px)}
+.stage{color-scheme:light;background:var(--paper);color:#10174d;--ink:#10174d;border-radius:28px;box-shadow:0 12px 0 var(--low);min-height:460px;padding:clamp(18px,3vw,34px);display:flex;flex-direction:column}
+.sky{position:relative;width:min(470px,100%);aspect-ratio:1;border-radius:22px;background:repeating-radial-gradient(circle at 50% 50%,#0000 0 58px,#ffffff1c 58px 59px) #1b2fae;--ink:#ffd94d}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}.sky line{stroke:var(--star);stroke-width:.8;stroke-dasharray:1;animation:draw .35s ease-out backwards}@keyframes draw{from{stroke-dashoffset:1}}
+.sky button{position:absolute;width:46px;height:46px;margin:-23px;border:0;padding:0;border-radius:50%;background:radial-gradient(circle,#fff9e3 0 7px,#fff9e326 8px 15px,#0000 16px);color:#10174d;font-weight:800;font-size:18px;display:grid;place-items:center}
+.sky .num{background:radial-gradient(circle,#fff9e3 0 17px,#0000 18px)}.sky .got{background:radial-gradient(circle,#ffd94d 0 11px,#ffd94d40 12px 19px,#0000 20px)}.sky .bad{background:radial-gradient(circle,#ff6b47 0 14px,#0000 15px)}
+.hud{display:flex;justify-content:space-between;gap:16px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:#dde2fb;margin:8px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+.play{flex:1;display:grid;align-content:center;justify-items:center;gap:20px;padding-top:20px;text-align:center}
+.play>*{max-width:100%}.lead{font-size:18px;max-width:46ch}.big{font-size:clamp(48px,11vw,96px)}
+.field{width:min(340px,100%);height:56px;text-align:center;font-size:22px;font-weight:600;border:2px solid #10174d;border-radius:10px;background:#fff}
+.note{min-height:24px;font-weight:600;color:#b3260c}.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;font-size:17px}
+.type{position:relative;width:100%;text-align:left}.text{height:8em;overflow:hidden;font-size:clamp(20px,2.8vw,27px);line-height:2;color:#5d6390;position:relative}
+.text .ok{color:#10174d}.text .no{color:#b3200a;background:#ffd9cd;text-decoration:underline}.text .at{box-shadow:-3px 0 0 var(--hot)}
+.type input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.type:focus-within{outline:3px solid #dde2fb;outline-offset:10px;border-radius:4px}
+.rule{padding:8px 18px;border-radius:8px;background:#dde2fb;font-weight:800;font-size:18px}.rule.says{background:#10174d;color:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(440px,100%)}.keys button{min-height:50px;border:2px solid #10174d;border-radius:10px;background:#fff;font-weight:600}.keys button:hover{background:#e9edff}
+.chain{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chain span{padding:4px 12px;border-radius:7px;background:#dde2fb}.chain .me{background:#ffe89a}
+.word b{color:#d63a12}.word{font-size:clamp(34px,8vw,68px);overflow-wrap:anywhere}
+.grid{display:grid;gap:8px;width:min(350px,100%)}.grid button{aspect-ratio:1;border:0;border-radius:9px;background:#dde2fb;padding:0}
+.grid .on{background:var(--hot)}.grid .bad{background:#10174d}.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style>
+<section id="game" hidden>
+<div class="top"><h2 id="name" tabindex="-1"></h2><button class="btn" id="back">Back to the sky</button></div>
+<div class="stage" id="stage"></div>
+</section>
+</main>
+<style>
+footer{background:var(--low);color:#fff9e3;padding:22px max(16px,5vw);display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}footer p{margin-right:auto}footer a{padding:10px 0}
+</style>
+<footer><p>2026 A project by Iffah Rezali</p><a href="https://iffahrezali.framer.website">Portfolio</a><a href="https://iffhrzl.github.io">More projects</a><a href="https://github.com/iffhrzl">GitHub</a></footer>
+<script>
+{
+const $=i=>document.getElementById(i), stage=$('stage'), rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// Best scores live in this browser only.
+let best={};try{best=JSON.parse(localStorage.getItem('thinker-best'))||{}}catch{}
+const save=()=>{try{localStorage.setItem('thinker-best',JSON.stringify(best))}catch{}};
+
+// Everything a round starts is registered here, so leaving a game always stops it.
+let jobs=[];
+const stop=()=>{jobs.forEach(f=>f());jobs=[]};
+const later=(f,ms)=>{const t=setTimeout(f,ms);jobs.push(()=>clearTimeout(t))};
+const clock=(secs,done)=>{
+  let end=performance.now()+secs*1000,total=secs,on=true;
+  const t=setInterval(()=>{if(!on)return;const l=Math.max(0,(end-performance.now())/1000);
+    $('time').textContent=Math.ceil(l)+' s';$('fill').style.width=Math.min(100,l/total*100)+'%';
+    if(!l){clearInterval(t);on=false;done()}},80);
+  const c={cut:s=>end-=s*1000,stop:()=>{on=false;clearInterval(t)}};jobs.push(c.stop);return c};
+const board=(score,secs,body)=>{stage.innerHTML=`<div class="hud"><span id="score">${score}</span><span id="time">${secs?secs+' s':''}</span></div>${secs?'<div class="bar"><i id="fill" style="width:100%"></i></div>':''}<div class="play">${body}</div>`};
+const field=(label,mode='text')=>`<input class="field" id="answer" aria-label="${label}" inputmode="${mode}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+const shake=el=>{el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')};
+const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+const lines=['The lighthouse keeper reads the same book every winter.','Rain on a tin roof is louder than any alarm clock.','She folded the map twice and still could not close it.','My neighbour waters plastic plants to keep up appearances.','Turn left at the clock tower, then follow the smell of bread.','Nobody remembers who won, only who laughed the hardest.','The ferry was late, so we counted jellyfish by the jetty.','A good telescope needs a dark field and a patient friend.','He parked under the only tree and called it good planning.','The cat owns the shop and the humans just pay the rent.','Keep your eyes ahead and let your fingers find the keys.','We took the slow train north and ate all the snacks by noon.','The kite got stuck, so we named the tree after it.','Some of the stars you see tonight have been shining for ages.'];
+
+function typing(end){
+  const text=shuffle(lines).join(' ');let keys=0,hits=0,c=null,old='';
+  board('0 wpm',30,`<p class="note" id="note">The clock starts on your first key.</p><div class="type"><div class="text" id="text" aria-hidden="true">${[...text].map(x=>`<span>${x}</span>`).join('')}</div><input id="answer" aria-label="Type the passage" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`);
+  const inp=$('answer'),box=$('text'),sp=box.children;let t0=0;
+  const right=()=>[...inp.value].filter((x,i)=>x===text[i]).length;
+  const wpm=s=>Math.round(right()/5/(s/60));
+  const paint=(a,b)=>{for(let i=a;i<=b&&i<sp.length;i++)sp[i].className=i<inp.value.length?(inp.value[i]===text[i]?'ok':'no'):i===inp.value.length?'at':'';
+    const at=sp[Math.min(inp.value.length,sp.length-1)],lh=sp[0].offsetHeight&&parseFloat(getComputedStyle(box).lineHeight);box.scrollTop=Math.max(0,Math.floor((at.offsetTop-sp[0].offsetTop)/lh+.2)-1)*lh};
+  inp.onpaste=e=>e.preventDefault();
+  inp.oninput=()=>{const v=inp.value=inp.value.replace(/[‘’]/g,"'").slice(0,text.length);
+    if(!c){t0=performance.now();$('note').textContent='Go!';c=clock(30,()=>{inp.disabled=true;end(wpm(30),[`${keys?Math.round(hits/keys*100):0}% accuracy`,count(keys,'key')])})}
+    for(let i=old.length;i<v.length;i++){keys++;if(v[i]===text[i])hits++}
+    paint(Math.max(0,Math.min(v.length,old.length)-20),Math.max(v.length,old.length)+1);old=v;
+    const s=(performance.now()-t0)/1000;if(s>2)$('score').textContent=wpm(s)+' wpm'};
+  inp.onselect=inp.onclick=()=>inp.setSelectionRange(inp.value.length,inp.value.length);
+  paint(0,1);inp.focus({preventScroll:true});
+}
+
+const inks={red:'#d3202a',blue:'#1b5fd0',green:'#16803a',orange:'#f07c00',purple:'#7b2fbe',pink:'#f04fa8'},names=Object.keys(inks);
+function colour(end){
+  let score=0,miss=0,word,ink,rule,prev='';
+  board('0 right',45,`<p class="rule" id="rule"></p><div class="big" id="word"></div>${field('Type the colour')}<div class="keys" id="keys">${names.map(n=>`<button data-c="${n}">${n[0].toUpperCase()+n.slice(1)}</button>`).join('')}</div>`);
+  const inp=$('answer'),next=()=>{do{word=pick(names);ink=pick(names.filter(n=>n!==word))}while(word+ink===prev);prev=word+ink;
+    rule=score>=5&&Math.random()<.4?'word':'ink';$('rule').className=rule==='ink'?'rule':'rule says';$('rule').textContent=rule==='ink'?'What colour is the paint?':'What does the word say?';
+    $('word').textContent=word.toUpperCase();$('word').style.color=inks[ink];inp.value=''};
+  const c=clock(45,()=>end(score,[count(miss,'slip'),`${score+miss?Math.round(score/(score+miss)*100):0}% accuracy`]));
+  const say=a=>{if(a===(rule==='ink'?ink:word)){score++;$('score').textContent=score+' right'}else{miss++;c.cut(2);shake($('word'))}next()};
+  inp.oninput=()=>{const v=inp.value.trim().toLowerCase();if(inks[v])say(v)};
+  $('keys').onclick=e=>{const v=e.target.dataset.c;if(v)say(v)};
+  next();if(matchMedia('(pointer:fine)').matches)inp.focus({preventScroll:true});
+}
+
+let dict=null;
+async function chain(end){
+  stage.innerHTML='<div class="play"><p class="lead">Opening the dictionary...</p></div>';
+  let gone=false;jobs.push(()=>gone=true);
+  if(!dict)try{const r=await fetch('words.json');if(!r.ok)throw 0;const all=await r.json();
+    dict={all:new Set(all),easy:all.slice(0,4000).filter(w=>w.length>3&&w.length<9&&!/[xqzjvu]$/.test(w))}}
+  catch{if(!gone)stage.innerHTML='<div class="play"><p class="lead">The dictionary did not load. Check your connection, then go back to the sky and open this game again.</p></div>';return}
+  if(gone)return;
+  const used=new Set,log=[];let score=0,long='',c,need;
+  board('0 words',12,`<div class="chain" id="log"></div><div class="big word" id="word"></div><form id="form" class="play" style="padding:0">${field('Your next word')}<p class="note" id="note" role="status"></p><button class="btn go">Send word</button></form>`);
+  const inp=$('answer');
+  const show=(w,me)=>{used.add(w);log.push([w,me]);need=w.at(-1);$('log').innerHTML=log.slice(-6,-1).map(([x,m])=>`<span class="${m?'me':''}">${x}</span>`).join('');$('word').innerHTML=w.slice(0,-1)+'<b>'+need+'</b>'};
+  const over=why=>end(score,[why,long?`longest word: ${long}`:'']);
+  const bot=()=>{const o=dict.easy.filter(w=>!used.has(w)&&(!need||w[0]===need));if(!o.length)return over('you used up every word');
+    show(pick(o),0);inp.disabled=false;inp.value='';inp.placeholder=`Starts with ${need.toUpperCase()}`;inp.focus({preventScroll:true});
+    c=clock(Math.max(5,12-score*.35),()=>over(`time ran out on ${need.toUpperCase()}`))};
+  $('form').onsubmit=e=>{e.preventDefault();if(inp.disabled)return;const w=inp.value.trim().toLowerCase();
+    const no=!w?'Type a word first.':w[0]!==need?`It has to start with ${need.toUpperCase()}.`:w.length<3?'Three letters or more.':used.has(w)?'That one is already in the chain.':!dict.all.has(w)?'Not in the dictionary. Try another.':'';
+    $('note').textContent=no;if(no){shake(inp);inp.select();return}
+    c.stop();score++;if(w.length>long.length)long=w;$('score').textContent=count(score,'word');inp.disabled=true;show(w,1);later(bot,650)};
+  bot();
+}
+
+// Simplified star patterns: points on a 100 by 100 grid, and which points join up.
+const sky=[
+ ['Triangulum','the triangle',[[15,68],[84,24],[80,62]],'01 12 20'],
+ ['Crux','the southern cross',[[52,8],[46,92],[18,46],[80,38]],'01 23'],
+ ['Aries','the ram',[[8,72],[54,34],[80,44],[90,64]],'01 12 23'],
+ ['Cassiopeia','the queen',[[8,32],[30,68],[50,42],[70,72],[92,34]],'01 12 23 34'],
+ ['Lyra','the harp',[[42,8],[46,32],[68,40],[62,86],[38,78]],'01 12 23 34 41'],
+ ['Cygnus','the swan',[[24,10],[38,36],[60,62],[86,92],[70,16],[10,60]],'01 12 23 41 15'],
+ ['The Big Dipper','part of the great bear',[[6,28],[26,20],[42,32],[58,42],[62,74],[90,78],[94,38]],'01 12 23 34 45 56 63'],
+ ['Corona Borealis','the northern crown',[[12,28],[16,56],[32,76],[52,82],[72,74],[86,54],[84,26]],'01 12 23 34 45 56'],
+ ['Orion','the hunter',[[24,22],[74,26],[36,55],[49,51],[62,47],[30,90],[78,86],[48,6]],'70 71 02 14 23 34 25 46'],
+ ['Leo','the lion',[[72,72],[74,54],[62,40],[66,22],[80,9],[94,20],[30,64],[6,72],[26,42]],'01 12 23 34 45 06 67 78 82 86'],
+ ['Scorpius','the scorpion',[[76,6],[86,18],[92,33],[70,30],[60,43],[55,58],[50,73],[38,86],[22,90],[8,78],[20,68]],'01 12 13 34 45 56 67 78 89 9a']];
+function stars(end){
+  let level=0,lives=3,last='';
+  const round=()=>{const [name,what,pts,links]=sky[level],n=pts.length,order=shuffle(pts.keys()),at=v=>8+v*.84;let k=0,open=false;
+    board(`${level} drawn`,0,`<p class="note" id="note" role="status">Remember the order</p><div class="sky" id="sky"><svg viewBox="0 0 100 100" id="join" aria-hidden="true"></svg>${pts.map(([x,y],i)=>`<button data-i="${i}" aria-label="Star ${i+1}" style="left:${at(x)}%;top:${at(y)}%"></button>`).join('')}</div>`);
+    const b=[...$('sky').querySelectorAll('button')],lv=()=>$('time').textContent=lives===1?'1 life left':lives+' lives left';lv();
+    const numbers=on=>{for(let j=k;j<n;j++){const e=b[order[j]];e.className=on?'num':'';e.textContent=on?j+1:''}};
+    const hide=()=>{numbers(false);open=true;$('note').textContent=k?`Carry on from ${k+1}`:'Now tap them in order'};
+    numbers(true);later(hide,1100+n*520);
+    $('sky').onclick=e=>{const i=+e.target.dataset.i;if(!open||isNaN(i)||e.target.className==='got')return;
+      if(i!==order[k]){open=false;lives--;lv();e.target.className='bad';$('note').textContent=lives?'Not that one. Here is the order again.':'Out of lives. This was the order.';
+        later(()=>{numbers(true);later(()=>lives?hide():end(level,[last&&`last drawn: ${last}`]),lives?900+(n-k)*300:1600)},450);return}
+      e.target.className='got';k++;if(k<n)return;
+      open=false;last=name;level++;$('score').textContent=level+' drawn';$('note').textContent=`${name}, ${what}`;
+      const joins=links.split(' ').map(l=>[...l].map(c=>pts[parseInt(c,16)]));
+      later(()=>{$('join').innerHTML=joins.map(([p,q],i)=>`<line pathLength="1" style="animation-delay:${i*110}ms" x1="${at(p[0])}" y1="${at(p[1])}" x2="${at(q[0])}" y2="${at(q[1])}"/>`).join('')},250);
+      later(()=>level<sky.length?round():end(level,['you drew the whole sky']),2400+joins.length*110)}};
+  round();
+}
+
+function tiles(end){
+  let level=1,lives=3,done=0;
+  const round=()=>{const n=level+2,size=n<5?3:n<8?4:n<13?5:6,set=new Set(shuffle([...Array(size*size).keys()]).slice(0,n));let left=n,open=false;
+    board(`Level ${level}`,0,`<p class="note" id="note" role="status">Remember these ${n}</p><div class="grid" id="grid" style="grid-template-columns:repeat(${size},minmax(0,1fr))">${[...Array(size*size)].map((_,i)=>`<button data-i="${i}" aria-label="Row ${Math.floor(i/size)+1}, column ${i%size+1}"></button>`).join('')}</div>`);
+    const lv=()=>$('time').textContent=lives===1?'1 life left':lives+' lives left';lv();
+    const b=$('grid').children,all=on=>set.forEach(i=>b[i].classList.toggle('on',on));
+    later(()=>{all(true);later(()=>{all(false);open=true;$('note').textContent=`Now tap all ${n}`},900+n*130)},450);
+    $('grid').onclick=e=>{const i=+e.target.dataset.i;if(!open||isNaN(i)||e.target.className)return;
+      if(set.has(i)){e.target.className='on';if(!--left){open=false;done=level++;$('note').textContent='Got them all';later(round,700)}}
+      else{e.target.className='bad';lives--;lv();if(!lives){open=false;all(true);$('note').textContent='Here is where they were';later(()=>end(done,[`${n} tiles on the last board`]),1500)}}}};
+  round();
+}
+
+function sums(end){
+  let score=0,miss=0,ans;
+  board('0 right',45,`<div class="big" id="word"></div>${field('Your answer','numeric')}<p class="note" id="note" role="status">No enter key needed.</p>`);
+  const inp=$('answer');
+  const next=()=>{const m=8+score*3,op=pick(score<4?['+','−']:['+','−','×']);let a=2+rnd(m),b=2+rnd(m);if(op==='×'){a=2+rnd(8+score/4);b=2+rnd(8)}if(op==='−'&&b>a)[a,b]=[b,a];
+    ans=op==='+'?a+b:op==='−'?a-b:a*b;$('word').textContent=`${a} ${op} ${b}`;inp.value=''};
+  const c=clock(45,()=>end(score,[count(miss,'slip')]));
+  inp.oninput=()=>{const v=inp.value=inp.value.replace(/\D/g,'');if(v.length<String(ans).length)return;
+    if(+v===ans){score++;$('score').textContent=score+' right';$('note').textContent='';next()}else{miss++;c.cut(2);$('note').textContent='Not quite. That cost 2 seconds.';shake(inp);inp.value=''}};
+  next();inp.focus({preventScroll:true});
+}
+
+function shade(end){
+  let score=0,miss=0,odd,small=0;
+  board('0 found',40,`<p class="note" id="note" role="status">One tile is a different shade.</p><div class="grid" id="grid"></div>`);
+  const g=$('grid'),next=()=>{const size=Math.min(6,2+Math.floor(score/2)),d=Math.max(2,18-score*1.1),h=rnd(360),s=45+rnd(35),l=42+rnd(18),up=pick([1,-1]);odd=rnd(size*size);g.dataset.d=d;
+    g.style.gridTemplateColumns=`repeat(${size},minmax(0,1fr))`;g.innerHTML=[...Array(size*size)].map((_,i)=>`<button data-i="${i}" aria-label="Tile ${i+1}" style="background:hsl(${h} ${s}% ${i===odd?l+up*d:l}%)"></button>`).join('')};
+  const c=clock(40,()=>end(score,[count(miss,'slip'),small?`finest gap spotted: ${small.toFixed(1)}% lightness`:'']));
+  g.onclick=e=>{const i=e.target.dataset.i;if(i==null)return;if(+i===odd){score++;small=+g.dataset.d;$('score').textContent=score+' found';$('note').textContent='';next()}else{miss++;c.cut(3);shake(g);$('note').textContent='Not that one. That cost 3 seconds.'}};
+  next();
+}
+
+// In the order of the Big Dipper, from the tip of the handle round the bowl.
+// at: star position on wide screens, on: on phones, side: where each label sits.
+const games=[
+ {id:'typing',at:[11,34],on:[14,8],side:'mr',name:'Light speed',tag:'Typing speed',unit:'wpm',run:typing,how:'Type the passage as fast and as cleanly as you can. You get 30 seconds, and only correct letters count.'},
+ {id:'colour',at:[25,20],on:[36,19],side:'t mr',name:'Red shift',tag:'Paint or word?',unit:'right',run:colour,how:'The word says one colour and is painted in another. Answer the question above it by typing or tapping. After five right, the question starts switching. A slip costs 2 seconds.'},
+ {id:'stars',at:[39,29],on:[33,32],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
+ {id:'chain',at:[54,41],on:[24,52],side:'br mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'You are given a word. Reply with one that starts with its last letter, then the computer replies to yours. No repeats, and your time shrinks every turn.'},
+ {id:'tiles',at:[58,73],on:[20,82],side:'mb',name:'Afterglow',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
+ {id:'sums',at:[85,76],on:[72,80],side:'mb',name:'Countdown',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in 45 seconds. They get harder, and a slip costs 2 seconds.'},
+ {id:'shade',at:[88,36],on:[79,47],side:'t mt',name:'Odd one out',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
+
+const val=(g,n)=>g.unit==='level'?`Level ${n}`:g.unit==='words'?count(n,'word'):`${n} ${g.unit}`;
+const joins=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
+function home(){const lit=g=>best[g.id]!=null,net=(key,c)=>`<svg class="line ${c}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${joins.map(([a,b])=>`<path class="${lit(games[a])&&lit(games[b])?'lit':''}" d="M${games[a][key]}L${games[b][key]}"/>`).join('')}</svg>`;
+  $('map').innerHTML=net('at','d')+net('on','m')+games.map(g=>`<button class="star ${g.side} ${lit(g)?'lit':''}" data-g="${g.id}" style="--x:${g.at[0]};--y:${g.at[1]};--mx:${g.on[0]};--my:${g.on[1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0z"/></svg><span><b>${g.name}</b>${lit(g)?'Best: '+val(g,best[g.id]):g.tag}</span></button>`).join('')}
+$('map').onclick=e=>{const b=e.target.closest('.star');if(b)location.hash=b.dataset.g};
+$('back').onclick=()=>{location.hash='sky-map'};
+
+function ready(g){stop();$('name').textContent=g.name;
+  stage.innerHTML=`<div class="play"><p class="lead">${g.how}</p><button class="btn go" id="start">Start</button>${best[g.id]!=null?`<p>Your best: ${val(g,best[g.id])}</p>`:''}</div>`;
+  $('start').onclick=()=>start(g);$('start').focus({preventScroll:true})}
+function start(g){stop();g.run((n,notes)=>{stop();const was=best[g.id],top=was==null?n>0:n>was;if(top){best[g.id]=n;save()}
+  const nx=games[(games.indexOf(g)+1)%games.length];
+  stage.innerHTML=`<div class="play"><p class="lead" id="res" tabindex="-1" style="outline:0">${top?(was==null?'First score on the board':`New best. It was ${val(g,was)}`):was!=null?`Your best is still ${val(g,was)}`:'Nothing on the board yet'}</p><div class="big">${val(g,n)}</div><p class="stats">${notes.filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p><div class="row"><button class="btn go" id="again">Play again</button><button class="btn" id="next">Next: ${nx.name}</button></div></div>`;
+  $('again').onclick=()=>start(g);$('next').onclick=()=>{location.hash=nx.id};$('res').focus({preventScroll:true})})}
+function route(){stop();const g=games.find(x=>'#'+x.id===location.hash);$('home').hidden=!!g;$('game').hidden=!g;scrollTo(0,0);g?ready(g):home()}
+addEventListener('hashchange',route);
+
+$('dust').innerHTML=Array.from({length:90},(_,i)=>`<circle class="${i%6?'':'tw'}" style="animation-delay:-${i%5}s" cx="${(i*61.8)%100}%" cy="${(i*i*7.3+i*13)%88}%" r="${i%9?1:2}" opacity="${i%3?.45:.8}"/>`).join('');
+route();
+}
+</script>
+</body></html>
