@@ -29,28 +29,31 @@ main{flex:1;display:flex;flex-direction:column}
 <style>
 #home{flex:1;position:relative}#space{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #cabin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.stop{position:absolute;inset:0 16px 120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;will-change:transform,opacity}
-.stop+.stop{visibility:hidden}.stop h1{font-size:clamp(44px,10.5vw,136px);max-width:9ch}.stop h2{font-size:clamp(38px,8.4vw,104px)}.stop p{font-size:clamp(17px,1.8vw,22px);max-width:34ch}
-.stop .btn{margin-top:8px;min-width:150px;font-size:18px}.hint{color:#aeb9dc;margin-top:18px}
+.stop{position:absolute;inset:0;width:min(1240px,100% - 48px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:150px;align-items:center;will-change:transform,opacity}
+.stop>div{display:flex;flex-direction:column;gap:16px;align-items:flex-start}.stop .say{align-items:flex-end;text-align:right}
+.stop+.stop{visibility:hidden}.stop h1{font-size:clamp(40px,6.2vw,92px)}.stop h2{font-size:clamp(34px,4.8vw,70px)}.stop p{font-size:clamp(17px,1.8vw,22px);max-width:30ch}
+.stop .btn{margin-top:8px;min-width:150px;font-size:18px}.hint{color:#aeb9dc}
 .peek{min-height:112px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(22px,2.6vw,32px);font-weight:600}
 .peek b{font-family:Unbounded,Figtree,sans-serif}.peek em{font-style:normal;color:var(--star)}.peek i{font-style:normal;color:#8590b8;border-left:3px solid var(--hot);margin-left:2px;padding-left:2px}
 .peek .nine{display:grid;grid-template-columns:repeat(3,32px);gap:6px}.nine u{height:32px;border-radius:7px;background:#2b3a86}.nine .on{background:var(--star)}
 .peek svg{width:190px;height:112px;overflow:visible}
-/* The dot timeline. --go (0 to 1) is how far along the flight you are, set by flight.js. */
-#mini{position:fixed;z-index:5;left:0;right:0;bottom:14px;width:min(1080px,100% - 24px);height:84px;margin:auto;transition:opacity .4s,visibility .4s}#mini.away{opacity:0;visibility:hidden}
-.rail{position:absolute;left:calc(50%/9);right:calc(50%/9);top:25px;height:2px;border-radius:1px;background:#fff9e33d}
-.rail i{position:absolute;inset:0;border-radius:1px;background:var(--star);transform-origin:0 50%;transform:scaleX(var(--go,0))}
-.rail b{position:absolute;top:1px;left:calc(var(--go,0)*100%);width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle,#fff 0 3px,#ffd94d99 4px,#ffd94d00 13px)}
-#dots{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
-#dots button{height:80px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:600;line-height:1.2;color:#aeb9dc}
-#dots button::before{content:"";flex:none;width:12px;height:12px;margin:20px 0 14px;border-radius:50%;background:#020307;border:2px solid #fff9e3;transition:transform .25s,background .25s}
-#dots .lit::before{border-color:var(--star);background:var(--star)}#dots button:hover::before{transform:scale(1.4)}#dots button:hover{color:#fff9e3}
-#dots [aria-current]{color:#fff9e3}#dots [aria-current]::before{transform:scale(1.75);background:var(--hot);border-color:#fff9e3}
+/* The timeline: a line down the centre. flight.js moves the dots and the glowing one that jumps between them. */
+#mini{position:fixed;z-index:5;inset:0;overflow:hidden;pointer-events:none;transition:opacity .5s,visibility .5s}#mini.away{opacity:0;visibility:hidden}
+.rail,.rail i,#ball,#dots button{position:absolute;left:50%;top:0}.rail{left:0;right:0;height:100%}
+.rail i{width:2px;height:100vh;height:100lvh;margin-left:-1px;background:#fff9e340;transform-origin:0 0}.rail .done{background:var(--star)}
+#dots button{pointer-events:auto;width:48px;height:48px;margin:-24px;padding:0;border:0;background:none;color:#c3cbe8;font-weight:600;font-size:16px;text-align:left}
+#dots button::before{content:"";position:absolute;inset:17px;border-radius:50%;background:#020307;border:2px solid #fff9e3;transition:transform .25s}#dots .lit::before{border-color:var(--star);background:var(--star)}
+#dots button:hover{color:#fff}#dots button:hover::before{transform:scale(1.35)}
+#dots span{position:absolute;left:46px;top:50%;transform:translateY(-50%);white-space:nowrap;transition:opacity .25s}#dots [aria-current] span{opacity:0}
+#ball{width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#fff,#ffd94d 60%,#ffb52e);box-shadow:0 0 22px 5px #ffd94d80,0 0 70px 16px #ff6b4740}
+#skip{position:absolute;right:16px;top:16px;pointer-events:auto;background:#020307b3}
 #orbit{padding:clamp(24px,4vw,48px) 0 clamp(165px,18vw,220px);text-shadow:0 1px 8px #000}#orbit h2{font-size:clamp(32px,5.4vw,60px)}
 #orbit header,#orbit .map{transition:opacity .9s,visibility .9s}#orbit.coming header,#orbit.coming .map{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){.stop+.stop,.hint,#mini{display:none}#cabin{position:relative;height:70vh}}
-@media(max-width:640px){.stop{bottom:112px}}
-@media(max-width:900px){#dots span{position:absolute;visibility:hidden;white-space:nowrap;top:48px;left:0;right:0;text-align:center;font-size:15px}#dots [aria-current] span{visibility:visible}}
+/* Narrow screens: the dot waits at the top, and the line steps aside while there is something to read. */
+@media(max-width:760px){.stop{inset:17% 16px 15%;width:auto;margin:0;display:flex;flex-direction:column;justify-content:center;gap:22px}.stop>div,.stop .say{align-items:center;text-align:center}
+.stop h1{font-size:clamp(44px,13vw,80px)}.stop h2{font-size:clamp(38px,11vw,64px)}
+.rail{-webkit-mask:linear-gradient(#000 0 17%,rgb(0 0 0/var(--gap,1)) 21% 80%,#000 85%);mask:linear-gradient(#000 0 17%,rgb(0 0 0/var(--gap,1)) 21% 80%,#000 85%)}}
 header{position:relative;z-index:2;width:min(1120px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
 header p{max-width:36ch;font-size:17px}
 .map{position:relative;z-index:1;width:min(1120px,100% - 32px);height:540px;margin:0 auto}
@@ -64,8 +67,8 @@ header p{max-width:36ch;font-size:17px}
 </style>
 <section id="home">
 <canvas id="space" aria-hidden="true"></canvas>
-<div id="flight"><div id="cabin"><div class="stop"><h1>The Big Thinker</h1><p>Seven quick brain games, one for each star of the Big Dipper.</p><p class="hint">Scroll to fly through them</p></div></div></div>
-<nav id="mini" aria-label="Flight stops"><div class="rail"><i></i><b></b></div><div id="dots"></div></nav>
+<div id="flight"><div id="cabin"><div class="stop"><div class="say"><h1>The Big Thinker</h1></div><div class="try"><p>Seven quick brain games, one for each star of the Big Dipper.</p><p class="hint">Scroll to fly through them</p></div></div></div></div>
+<nav id="mini" aria-label="Flight stops"><div class="rail" id="rail"><i></i><i class="done"></i></div><div id="dots"></div><b id="ball"></b><button class="btn" id="skip" data-stop="orbit">All games</button></nav>
 <div id="landing"><section id="orbit">
 <canvas id="earth" aria-hidden="true"></canvas>
 <header><h2>Seven stars to light</h2><p>Every game you play turns its star gold. Play them all and the Big Dipper is yours.</p></header>
@@ -280,7 +283,7 @@ const peeks={
 const joins=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
 function home(){const lit=g=>best[g.id]!=null,net=(key,c)=>`<svg class="line ${c}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${joins.map(([a,b])=>`<path class="${lit(games[a])&&lit(games[b])?'lit':''}" d="M${games[a][key]}L${games[b][key]}"/>`).join('')}</svg>`;
   const intro=$('cabin').firstElementChild;$('cabin').replaceChildren(intro);
-  intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><h2>${g.name}</h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div>`).join(''));
+  intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="say"><h2>${g.name}</h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p></div><div class="try"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div></div>`).join(''));
   $('dots').innerHTML=[['Start',0],...games.map((g,i)=>[g.name,i+1,lit(g)]),['All games','orbit']].map(([name,to,on])=>`<button data-stop="${to}" class="${on?'lit':''}"><span>${name}</span></button>`).join('');
   $('map').innerHTML=net('at','d')+net('on','m')+games.map(g=>`<button class="star ${g.side} ${lit(g)?'lit':''}" data-g="${g.id}" style="--x:${g.at[0]};--y:${g.at[1]};--mx:${g.on[0]};--my:${g.on[1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0z"/></svg><span><b>${g.name}</b>${lit(g)?'Best: '+val(g,best[g.id]):g.tag}</span></button>`).join('')}
 $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(b)location.hash=b.dataset.g};

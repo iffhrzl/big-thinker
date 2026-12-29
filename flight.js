@@ -24,9 +24,19 @@ const paint=speed=>{ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);const f
     if(size>1.9){const o=size*5,g=ctx.createRadialGradient(x,y,0,x,y,o);g.addColorStop(0,`rgba(${s.c},${a*.38})`);g.addColorStop(1,`rgba(${s.c},0)`);ctx.fillStyle=g;ctx.fillRect(x-o,y-o,o*2,o*2)}
     ctx.fillStyle=`rgba(${s.c},${a})`;ctx.beginPath();ctx.arc(x,y,size*.62,0,7);ctx.fill()}};
 
+// The timeline. Dots sit SPAN apart on the centre line and slide up as you go; the current one rests at REST.
+// The glowing ball goes first: it drops to the next dot, then the two rise together to where you are.
+const ease3=x=>x*x*(3-2*x),dots=$('dots'),ball=$('ball'),rail=$('rail');let fell=0;
+const spine=()=>{const slim=W<=760,REST=H*(slim?.12:.5),SPAN=H*(slim?.79:.41),go=Math.min(at,last())+ease3(clamp(flight.land/.35)),i=Math.floor(go),f=go-i;
+  const view=i+ease3(clamp((f-.3)/.7)),y=n=>REST+(n-view)*SPAN,drop=i+ease3(clamp(f/.5)),by=y(drop),speed=by-fell;fell=by;
+  [...dots.children].forEach((b,n)=>{const d=Math.abs(n-view);b.style.transform=`translateY(${y(n)}px)`;b.style.visibility=d<1.3?'visible':'hidden'});
+  ball.style.transform=`translateY(${by}px) scale(${1-Math.min(.35,Math.abs(speed)*.012)},${1+Math.min(1.6,Math.abs(speed)*.06)})`;
+  const top=Math.max(0,y(0)),end=Math.min(H,y(dots.children.length-1)),bar=(el,a,b)=>el.style.transform=`translateY(${a}px) scaleY(${Math.max(0,b-a)/el.offsetHeight})`;
+  bar(rail.children[0],top,end);bar(rail.children[1],top,Math.min(H,by));rail.style.setProperty('--gap',clamp((Math.min(f,1-f)-.05)*6))};
+
 const stops=()=>{[...cabin.children].forEach((el,k)=>{const d=k-at,z=1+d*7,seen=d<.85&&z>.22;el.style.visibility=seen?'visible':'hidden';if(!seen)return;
     el.style.opacity=d>0?clamp((.8-d)/.55):clamp(1+d*11);el.style.transform=`scale(${1/z})`;el.style.pointerEvents=Math.abs(d)<.05?'auto':'none'});
-  mini.classList.toggle('away',flight.land>.78);mini.style.setProperty('--go',((Math.min(at,last())+flight.land)/(last()+1)).toFixed(4));
+  mini.classList.toggle('away',flight.land>.3);spine();
   const k=flight.land>.12?'orbit':Math.min(Math.round(at),last());
   if(k!==now){now=k;mini.querySelectorAll('button').forEach(b=>b.dataset.stop===String(k)?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))}};
 
@@ -48,8 +58,8 @@ const settle=()=>{if(touch||home.hidden||calm.matches)return;const t=scrollY/ste
 const later=()=>{clearTimeout(idle);idle=setTimeout(settle,220)};
 addEventListener('scroll',()=>{if(scrollY!==lastY)way=scrollY>lastY?1:-1;lastY=scrollY;later()},{passive:true});
 addEventListener('touchstart',()=>touch=true,{passive:true});for(const e of['touchend','touchcancel'])addEventListener(e,()=>{touch=false;later()},{passive:true});
-// Left and right arrow keys go one stop back or on.
-addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||home.hidden||calm.matches||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();
+// Arrow keys go one stop on or back. Once you reach the Earth, up and down scroll as usual.
+addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d||(e.key==='ArrowDown'&&scrollY>=settled()-9)||(e.key==='ArrowUp'&&scrollY>settled()+9)||home.hidden||calm.matches||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();
   const here=scrollY>landing.offsetTop-innerHeight*.45?last()+1:Math.round(scrollY/step()),to=clamp(here+d,0,last()+1);jump(to>last()?'orbit':to)});
 document.addEventListener('visibilitychange',wake);addEventListener('resize',()=>{size();fit();still()});calm.addEventListener('change',()=>{size();still();wake()});
 const size=()=>{landing.style.height=calm.matches?'':orbit.offsetHeight+innerHeight*(PIN+.12)+'px';track.style.height=calm.matches?'':step()*(last()+.78)+innerHeight+'px'};
