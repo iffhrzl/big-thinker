@@ -6,8 +6,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 const vert=`attribute vec2 a;varying vec2 p;void main(){p=a*1.16;gl_Position=vec4(a,0.,1.);}`;
 const frag=`precision highp float;
-varying vec2 p;uniform sampler2D day,lights,clouds;uniform vec2 turn;uniform float drift,px;
-const vec3 sun=vec3(.10,-.77,-.63);           // below and behind the Earth, which makes the crescent
+varying vec2 p;uniform sampler2D day,lights,clouds;uniform vec2 turn;uniform float drift,px;uniform vec3 sun;
 const vec3 air=vec3(.36,.62,1.);
 vec2 map(vec3 n,float spin){                  // point on the sphere to a place on the map
   float c=cos(turn.y),s=sin(turn.y);n=vec3(n.x,c*n.y+s*n.z,c*n.z-s*n.y);
@@ -53,11 +52,19 @@ const start=async()=>{
   await Promise.all([map(0,big?'day':'day-small'),map(1,'lights'),map(2,'clouds')]);
 
   let spin=.35,tilt=.92,drift=0,vx=0,grab=null,last=0,seen=true,frame=0;
-  const uTurn=u('turn'),uDrift=u('drift'),uPx=u('px');
+  const uTurn=u('turn'),uDrift=u('drift'),uPx=u('px'),uSun=u('sun');
+  // The sun starts in front (a full Earth) and ends below and behind it (the crescent).
+  const front=[-.36,.32,.876],below=[.10,-.77,-.63],gap=Math.acos(front.reduce((s,v,i)=>s+v*below[i],0));
+  const part=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
   const size=()=>{const s=Math.min(1800,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2)));if(s&&canvas.width!==s){canvas.width=canvas.height=s;gl.viewport(0,0,s,s)}};
   const draw=now=>{frame=0;const dt=Math.min(.05,(now-last)/1000);last=now;size();
     if(!grab){if(!calm.matches){spin-=dt*.035;drift-=dt*.006}spin+=vx*dt;vx*=Math.exp(-dt*2.2)}
-    gl.uniform2f(uTurn,spin,tilt);gl.uniform1f(uDrift,drift);gl.uniform1f(uPx,2.32/canvas.width);gl.drawArrays(gl.TRIANGLES,0,3);
+    // Roll in from the left, turn into a crescent, then settle under the stars.
+    const L=window.flight?flight.land:1,roll=part(L,0,.38),dusk=part(L,.34,.72),rest=part(L,.62,1),wide=canvas.offsetWidth,ball=wide/1.16;
+    const small=Math.min(1,.7*Math.min(innerWidth,innerHeight)/ball),scale=small+(1-small)*rest,x=-(1-roll)*(innerWidth+ball*small)/2,y=(1-rest)*(innerHeight*.5-canvas.offsetTop-wide/2);
+    canvas.style.transform=`translate(-50%,0) translate(${x}px,${y}px) scale(${scale})`;
+    const s0=Math.sin((1-dusk)*gap),s1=Math.sin(dusk*gap),k=Math.sin(gap);gl.uniform3f(uSun,...front.map((v,i)=>(v*s0+below[i]*s1)/k));
+    gl.uniform2f(uTurn,spin-x/(ball*small/2),tilt-(1-dusk)*.6);gl.uniform1f(uDrift,drift);gl.uniform1f(uPx,2.32/canvas.width);gl.drawArrays(gl.TRIANGLES,0,3);
     if(!calm.matches||grab||Math.abs(vx)>.01)wake()};
   const wake=()=>{if(!frame&&seen&&!home.hidden&&!document.hidden)frame=requestAnimationFrame(draw)};
   new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(canvas);

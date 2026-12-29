@@ -1,15 +1,19 @@
 // The flight: scrolling moves you forward through the stars, past one game at a time, until you reach the Earth.
 {
-const $=i=>document.getElementById(i),home=$('home'),track=$('flight'),cabin=$('cabin'),mini=$('mini'),orbit=$('orbit'),space=$('space');
+const $=i=>document.getElementById(i),home=$('home'),track=$('flight'),cabin=$('cabin'),mini=$('mini'),orbit=$('orbit'),landing=$('landing'),space=$('space');
 const ctx=space.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
-const HOLD=.22;                              // part of each step, at both ends, where the game stays still in front of you
-const step=()=>innerHeight*.95,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const HOLD=.3;                               // part of each step, at both ends, where the game stays still in front of you
+const step=()=>innerHeight*1.5,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const last=()=>cabin.children.length-1;
 const place=y=>{const t=clamp(y/step(),0,last()+1),i=Math.floor(t),f=clamp((t-i-HOLD)/(1-2*HOLD));return i+f*f*(3-2*f)};
 
 const RANGE=10,NEAR=.12,stars=Array.from({length:innerWidth<700?320:620},()=>{const big=Math.random()<.13;
   return{x:(Math.random()-.5)*9,y:(Math.random()-.5)*7,z:Math.random()*RANGE,r:big?1.5+Math.random():.45+Math.random()*.7,c:Math.random()<.12?'255,226,150':Math.random()<.3?'170,200,255':'255,250,235'}});
 let W=0,H=0,D=1,cam=0,at=0,was=0,frame=0,now=-1;
+// The landing: 0 before the Earth shows, 1 once it has rolled in, turned to a crescent and settled.
+const PIN=2.1,settled=()=>landing.offsetTop+innerHeight*PIN;
+const land=y=>calm.matches?1:clamp((y-landing.offsetTop+innerHeight*.45)/(innerHeight*(PIN+.3)));
+const arrive=()=>orbit.classList.toggle('coming',flight.land<.78);
 const fit=()=>{D=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;space.width=W*D;space.height=H*D;wake()};
 
 const paint=speed=>{ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);const f=Math.max(W,H)*.55,tail=clamp(speed*2.6,-1.6,1.6);ctx.lineCap='round';
@@ -27,14 +31,15 @@ const stops=()=>{[...cabin.children].forEach((el,k)=>{const d=k-at,z=1+d*7,seen=
 
 const tick=()=>{frame=0;const goal=place(scrollY),before=cam;at+=(goal-at)*.16;if(Math.abs(goal-at)<.0004)at=goal;
   cam+=(at-was)*3.2+.0016;const beyond=clamp((scrollY-track.offsetHeight+innerHeight)/innerHeight);cam+=beyond*.0006;was=at;
-  paint(cam-before-.0016);stops();wake()};
+  const l=land(scrollY);flight.land+=(l-flight.land)*.14;if(Math.abs(l-flight.land)<.0005)flight.land=l;
+  paint(cam-before-.0016);stops();arrive();wake()};
 const wake=()=>{if(!frame&&!home.hidden&&!document.hidden&&!calm.matches)frame=requestAnimationFrame(tick)};
 const still=()=>{if(calm.matches){at=0;paint(0);cabin.firstElementChild.style.cssText=''}};
 
-const jump=k=>{const y=k==='orbit'?orbit.offsetTop:k*step();scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})};
+const jump=k=>{const y=k==='orbit'?(calm.matches?landing.offsetTop:settled()):k*step();scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})};
 home.addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(b)jump(b.dataset.stop==='orbit'?'orbit':+b.dataset.stop)});
 document.addEventListener('visibilitychange',wake);addEventListener('resize',()=>{size();fit();still()});calm.addEventListener('change',()=>{size();still();wake()});
-const size=()=>{track.style.height=calm.matches?'':step()*(last()+.78)+innerHeight+'px'};
+const size=()=>{landing.style.height=calm.matches?'':orbit.offsetHeight+innerHeight*(PIN+.12)+'px';track.style.height=calm.matches?'':step()*(last()+.78)+innerHeight+'px'};
 // Called by the page each time the menu opens. y is where to come back to, or null for the Earth.
-window.flight={open(y){now=-1;size();fit();scrollTo(0,y??orbit.offsetTop);at=was=place(scrollY);still();wake()}};
+window.flight={land:0,open(y){now=-1;size();fit();scrollTo(0,y??(calm.matches?landing.offsetTop:settled()));at=was=place(scrollY);flight.land=land(scrollY);arrive();still();wake()}};
 }

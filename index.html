@@ -17,7 +17,7 @@ p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}[hidden]{display:none!important}
 /* --w sets the Earth's size: it is .69 of --w across, and hangs so the crescent sits just above the footer. */
 main{flex:1;display:flex;flex-direction:column}
-#orbit{--w:clamp(1040px,104vw,1500px);position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#orbit.held{cursor:grabbing}
+#orbit{--w:clamp(1040px,104vw,1500px);position:sticky;top:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#orbit.held{cursor:grabbing}
 #earth{position:absolute;left:50%;bottom:calc(var(--w)*-.023);width:calc(var(--w)*.8);aspect-ratio:1;transform:translateX(-50%);opacity:0;transition:opacity 1.2s;pointer-events:none}#earth.on{opacity:1}
 /* Only if the 3D Earth can't run. Photo by NASA on Unsplash: https://unsplash.com/photos/GkpYlUpUOIY */
 #orbit.photo{cursor:auto;background:linear-gradient(90deg,var(--bg),#0000 10% 90%,var(--bg)),linear-gradient(var(--bg),#0000 20%),url("https://images.unsplash.com/photo-1777047023579-5007a6d402bc?fm=jpg&q=75&w=2000&auto=format&fit=crop");background-size:var(--w) calc(var(--w)*.667);background-position:center bottom calc(var(--w)*-.075);background-repeat:no-repeat}
@@ -42,6 +42,7 @@ main{flex:1;display:flex;flex-direction:column}
 .dipper button:hover{box-shadow:inset 0 0 0 2px #fff9e380}.dipper [aria-current]{box-shadow:inset 0 0 0 2px var(--hot)}
 #miniName{flex:1;font-weight:600;padding-bottom:12px}#mini .btn{background:#020307b3}
 #orbit{padding:clamp(24px,4vw,48px) 0 clamp(165px,18vw,220px);text-shadow:0 1px 8px #000}#orbit h2{font-size:clamp(32px,5.4vw,60px)}
+#orbit header,#orbit .map{transition:opacity .9s,visibility .9s}#orbit.coming header,#orbit.coming .map{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){.stop+.stop,.hint,#mini{display:none}#cabin{position:relative;height:70vh}}
 @media(max-width:640px){.dipper{width:178px;height:88px}#miniName{display:none}.stop{bottom:112px}}
 header{position:relative;z-index:2;width:min(1120px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
@@ -59,11 +60,11 @@ header p{max-width:36ch;font-size:17px}
 <canvas id="space" aria-hidden="true"></canvas>
 <div id="flight"><div id="cabin"><div class="stop"><h1>The Big Thinker</h1><p>Seven quick brain games, one for each star of the Big Dipper.</p><p class="hint">Scroll to fly through them</p></div></div></div>
 <nav id="mini" aria-label="Games"><div class="dipper" id="dipper"></div><span id="miniName"></span><button class="btn" data-stop="orbit">See them all</button></nav>
-<section id="orbit">
+<div id="landing"><section id="orbit">
 <canvas id="earth" aria-hidden="true"></canvas>
 <header><h2>Seven stars to light</h2><p>Every game you play turns its star gold. Play them all and the Big Dipper is yours.</p></header>
 <div class="map" id="map"></div>
-</section>
+</section></div>
 </section>
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:18px}.top h2{font-size:clamp(28px,5vw,44px);flex:1 1 auto}
