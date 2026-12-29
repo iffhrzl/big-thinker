@@ -1,6 +1,6 @@
 // The spinning Earth on the menu. No library: one WebGL shader works out the sphere for each pixel.
 {
-const home=document.getElementById('home'),canvas=document.getElementById('earth');
+const home=document.getElementById('home'),orbit=document.getElementById('orbit'),canvas=document.getElementById('earth');
 const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
@@ -63,17 +63,18 @@ const start=async()=>{
   new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(canvas);
   document.addEventListener('visibilitychange',wake);addEventListener('resize',wake);
 
-  // Drag anywhere on the menu except a star. Sideways spins it, and a mouse can tilt it too.
-  home.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,a'))return;grab={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};vx=0;home.setPointerCapture(e.pointerId);home.classList.add('held');wake()});
-  home.addEventListener('pointermove',e=>{if(!grab||e.pointerId!==grab.id)return;const k=2.32/canvas.clientWidth,dx=(e.clientX-grab.x)*k,dt=Math.max(8,e.timeStamp-grab.t)/1000;
+  // Drag anywhere in this section except a star. Sideways spins it, and a mouse can tilt it too.
+  orbit.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,a'))return;grab={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};vx=0;orbit.setPointerCapture(e.pointerId);orbit.classList.add('held');wake()});
+  orbit.addEventListener('pointermove',e=>{if(!grab||e.pointerId!==grab.id)return;const k=2.32/canvas.clientWidth,dx=(e.clientX-grab.x)*k,dt=Math.max(8,e.timeStamp-grab.t)/1000;
     spin-=dx;vx=vx*.6-dx/dt*.4;if(e.pointerType==='mouse')tilt=Math.max(-.4,Math.min(1.35,tilt+(e.clientY-grab.y)*k));
     grab.x=e.clientX;grab.y=e.clientY;grab.t=e.timeStamp;wake()});
-  const drop=e=>{if(!grab||e.pointerId!==grab.id)return;if(e.timeStamp-grab.t>90)vx=0;vx=Math.max(-3,Math.min(3,vx));grab=null;home.classList.remove('held');wake()};
-  home.addEventListener('pointerup',drop);home.addEventListener('pointercancel',drop);
+  const drop=e=>{if(!grab||e.pointerId!==grab.id)return;if(e.timeStamp-grab.t>90)vx=0;vx=Math.max(-3,Math.min(3,vx));grab=null;orbit.classList.remove('held');wake()};
+  orbit.addEventListener('pointerup',drop);orbit.addEventListener('pointercancel',drop);
   wake();canvas.classList.add('on');
 };
 // If the device can't draw it, the menu shows the NASA photo instead.
-const photo=()=>home.classList.add('photo');
-if(gl)start().catch(e=>{console.warn('Earth:',e);photo()});else photo();
+const photo=()=>orbit.classList.add('photo');
+// The maps only load once you are close.
+if(gl)new IntersectionObserver((s,io)=>{if(!s[0].isIntersecting)return;io.disconnect();start().catch(e=>{console.warn('Earth:',e);photo()})},{rootMargin:'250% 0px'}).observe(orbit);else photo();
 canvas.addEventListener('webglcontextlost',()=>{canvas.classList.remove('on');photo()});
 }
