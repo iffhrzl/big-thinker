@@ -8,40 +8,62 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#2743dc,#141b63);--low:light-dark(#14237f,#090d38);--ink:#fff9e3;--star:#ffd94d;--hot:#ff6b47;--paper:#f8f9ff}
+:root{color-scheme:light dark;--bg:#020307;--low:#020307;--ink:#fff9e3;--star:#ffd94d;--hot:#ff6b47;--paper:#f8f9ff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:repeating-radial-gradient(circle at 68% 640px,#0000 0 118px,#ffffff1f 118px 119px) var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:Unbounded,Figtree,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
 p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}[hidden]{display:none!important}
-main{flex:1;display:flex;flex-direction:column}#game{width:min(1000px,100% - 32px);margin:auto;padding:clamp(22px,3vw,40px) 0 clamp(28px,4vw,56px)}
+/* --w sets the Earth's size: it is .69 of --w across, and hangs so the crescent sits just above the footer. */
+main{flex:1;display:flex;flex-direction:column}
+#orbit{--w:clamp(1040px,104vw,1500px);position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#orbit.held{cursor:grabbing}
+#earth{position:absolute;left:50%;bottom:calc(var(--w)*-.023);width:calc(var(--w)*.8);aspect-ratio:1;transform:translateX(-50%);opacity:0;transition:opacity 1.2s;pointer-events:none}#earth.on{opacity:1}
+/* Only if the 3D Earth can't run. Photo by NASA on Unsplash: https://unsplash.com/photos/GkpYlUpUOIY */
+#orbit.photo{cursor:auto;background:linear-gradient(90deg,var(--bg),#0000 10% 90%,var(--bg)),linear-gradient(var(--bg),#0000 20%),url("https://images.unsplash.com/photo-1777047023579-5007a6d402bc?fm=jpg&q=75&w=2000&auto=format&fit=crop");background-size:var(--w) calc(var(--w)*.667);background-position:center bottom calc(var(--w)*-.075);background-repeat:no-repeat}
+@media(max-width:640px){#orbit{--w:580px}}
+#game{width:min(1000px,100% - 32px);margin:auto;padding:clamp(22px,3vw,40px) 0 clamp(28px,4vw,56px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
 <style>
-#home{flex:1;position:relative;overflow:hidden;padding-top:clamp(24px,4vw,48px)}
+#home{flex:1;position:relative}#space{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#cabin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stop{position:absolute;inset:0 16px 120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;will-change:transform,opacity}
+.stop+.stop{visibility:hidden}.stop h1{font-size:clamp(44px,10.5vw,136px);max-width:9ch}.stop h2{font-size:clamp(38px,8.4vw,104px)}.stop p{font-size:clamp(17px,1.8vw,22px);max-width:34ch}
+.stop .btn{margin-top:8px;min-width:150px;font-size:18px}.hint{color:#aeb9dc;margin-top:18px}
+.peek{min-height:112px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(22px,2.6vw,32px);font-weight:600}
+.peek b{font-family:Unbounded,Figtree,sans-serif}.peek em{font-style:normal;color:var(--star)}.peek i{font-style:normal;color:#8590b8;border-left:3px solid var(--hot);margin-left:2px;padding-left:2px}
+.peek .nine{display:grid;grid-template-columns:repeat(3,32px);gap:6px}.nine u{height:32px;border-radius:7px;background:#2b3a86}.nine .on{background:var(--star)}
+.peek svg{width:190px;height:112px;overflow:visible}
+#mini{position:fixed;z-index:5;left:0;right:0;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;width:min(1240px,100% - 32px);margin:auto;transition:opacity .4s,visibility .4s;pointer-events:none}#mini.away{opacity:0;visibility:hidden}
+#mini button{pointer-events:auto}.dipper{position:relative;width:236px;height:104px}.dipper svg{position:absolute;inset:0;width:100%;height:100%}
+.dipper button{position:absolute;width:32px;height:32px;margin:-16px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#fff9e3 0 3.5px,#0000 4.5px)}.dipper .lit{background:radial-gradient(circle,var(--star) 0 4.5px,#0000 5.5px)}
+.dipper button:hover{box-shadow:inset 0 0 0 2px #fff9e380}.dipper [aria-current]{box-shadow:inset 0 0 0 2px var(--hot)}
+#miniName{flex:1;font-weight:600;padding-bottom:12px}#mini .btn{background:#020307b3}
+#orbit{padding:clamp(24px,4vw,48px) 0 clamp(165px,18vw,220px);text-shadow:0 1px 8px #000}#orbit h2{font-size:clamp(32px,5.4vw,60px)}
+@media(prefers-reduced-motion:reduce){.stop+.stop,.hint,#mini{display:none}#cabin{position:relative;height:70vh}}
+@media(max-width:640px){.dipper{width:178px;height:88px}#miniName{display:none}.stop{bottom:112px}}
 header{position:relative;z-index:2;width:min(1120px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(34px,6.4vw,68px)}header p{max-width:36ch;font-size:17px}
-.map{position:relative;z-index:1;width:min(1120px,100% - 32px);height:590px;margin:0 auto}
+header p{max-width:36ch;font-size:17px}
+.map{position:relative;z-index:1;width:min(1120px,100% - 32px);height:540px;margin:0 auto}
 .map svg.line{position:absolute;inset:0;width:100%;height:100%}.line path{fill:none;stroke:#fff9e3;stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:3 7;vector-effect:non-scaling-stroke}.line .lit{stroke:var(--star);stroke-opacity:1;stroke-width:3;stroke-dasharray:none}.line.m{display:none}
 .star{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:60px;height:60px;margin:-30px;border:0;padding:6px;background:none;border-radius:50%}
 .star svg{display:block;width:48px;height:48px;fill:#fff9e3;transition:transform .25s;overflow:visible}.star.lit svg{fill:var(--star)}.star:hover svg{transform:scale(1.35) rotate(45deg)}
 .star>span{position:absolute;width:150px;left:50%;margin-left:-75px;top:100%;text-align:center;font-size:15px;line-height:1.25}.star b{display:block;font:700 16px/1.2 Unbounded,Figtree,sans-serif;margin-bottom:3px}
 .star.t>span{top:auto;bottom:100%}.star.br>span{left:88%;top:74%;margin:0;text-align:left}.star.tr>span{top:auto;bottom:88%;margin-left:4px;text-align:left}
-.land{position:absolute;inset:auto 0 0;width:100%;height:210px;display:block}.dust{position:absolute;inset:0;width:100%;height:100%;fill:#fff9e3}
-.scope{position:absolute;z-index:1;bottom:52px;left:max(16%,calc(50% - 400px));width:210px;height:230px}
-.dust .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.25}}
-@media(max-width:640px){.map{height:690px;margin-bottom:96px}.line.d{display:none}.line.m{display:block}.star{left:calc(var(--mx)*1%);top:calc(var(--my)*1%)}.star>span,.star.t>span,.star.tr>span{width:136px;margin-left:-68px}
-.star.mr>span{left:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-left:2px;text-align:left}.star.mi>span{left:78%;top:78%;bottom:auto;margin:0;text-align:left}.star.mb>span{top:92%;bottom:auto}.star.mt>span{top:auto;bottom:92%}
-.scope{width:104px;height:114px;bottom:30px;left:auto;right:14px}.land{height:110px}}
+@media(max-width:640px){.map{height:690px;margin-bottom:70px}.line.d{display:none}.line.m{display:block}.star{left:calc(var(--mx)*1%);top:calc(var(--my)*1%)}.star>span,.star.t>span,.star.tr>span{width:136px;margin-left:-68px}
+.star.mr>span{left:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-left:2px;text-align:left}.star.mi>span{left:78%;top:78%;bottom:auto;margin:0;text-align:left}.star.mb>span{top:92%;bottom:auto}.star.mt>span{top:auto;bottom:92%}}
 </style>
 <section id="home">
-<svg class="dust" id="dust" aria-hidden="true"></svg>
-<header><h1>The Big Thinker</h1><p>Seven quick brain games, one for each star of the Big Dipper. Play them all to light it up.</p></header>
+<canvas id="space" aria-hidden="true"></canvas>
+<div id="flight"><div id="cabin"><div class="stop"><h1>The Big Thinker</h1><p>Seven quick brain games, one for each star of the Big Dipper.</p><p class="hint">Scroll to fly through them</p></div></div></div>
+<nav id="mini" aria-label="Games"><div class="dipper" id="dipper"></div><span id="miniName"></span><button class="btn" data-stop="orbit">See them all</button></nav>
+<section id="orbit">
+<canvas id="earth" aria-hidden="true"></canvas>
+<header><h2>Seven stars to light</h2><p>Every game you play turns its star gold. Play them all and the Big Dipper is yours.</p></header>
 <div class="map" id="map"></div>
-<svg class="land" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120C150 40 330 60 480 130S800 190 1000 110V210H0z" fill="var(--low)" opacity=".5"/><path d="M0 165C130 105 300 110 450 165S780 205 1000 160V210H0z" fill="var(--low)"/></svg>
-<svg class="scope" viewBox="0 0 210 230" aria-hidden="true"><path d="M96 118L52 226M104 118L112 228M110 116L160 222" stroke="#fff9e3" stroke-width="7" stroke-linecap="round"/><path d="M74 172L136 172" stroke="#fff9e3" stroke-width="4"/><g transform="rotate(-38 102 104)"><rect x="6" y="94" width="26" height="22" rx="4" fill="#fff9e3"/><rect x="28" y="86" width="60" height="38" rx="4" fill="#ff6b47"/><rect x="28" y="108" width="60" height="16" rx="4" fill="#cf4526"/><rect x="84" y="78" width="100" height="54" rx="5" fill="#ff6b47"/><rect x="84" y="110" width="100" height="22" rx="5" fill="#cf4526"/><rect x="176" y="72" width="20" height="66" rx="5" fill="#fff9e3"/><rect x="104" y="78" width="10" height="54" fill="#ffd94d"/><rect x="50" y="68" width="46" height="11" rx="5" fill="#fff9e3"/></g><circle cx="103" cy="112" r="12" fill="#ffd94d"/></svg>
+</section>
 </section>
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:18px}.top h2{font-size:clamp(28px,5vw,44px);flex:1 1 auto}
@@ -77,7 +99,8 @@ h1{font-size:clamp(34px,6.4vw,68px)}header p{max-width:36ch;font-size:17px}
 <style>
 footer{background:var(--low);color:#fff9e3;padding:22px max(16px,5vw);display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}footer p{margin-right:auto}footer a{padding:10px 0}
 </style>
-<footer><p>2026 A project by Iffah Rezali</p><a href="https://iffahrezali.framer.website">Portfolio</a><a href="https://iffhrzl.github.io">More projects</a><a href="https://github.com/iffhrzl">GitHub</a></footer>
+<footer><p>2026 A project by Iffah Rezali</p><a href="https://iffahrezali.framer.website">Portfolio</a><a href="https://github.com/iffhrzl">GitHub</a><a href="https://iffhrzl.github.io">More projects</a></footer>
+<script src="flight.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), stage=$('stage'), rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -233,15 +256,27 @@ const games=[
  {id:'colour',at:[25,20],on:[36,19],side:'t mr',name:'Red shift',tag:'Paint or word?',unit:'right',run:colour,how:'The word says one colour and is painted in another. Answer the question above it by typing or tapping. After five right, the question starts switching. A slip costs 2 seconds.'},
  {id:'stars',at:[39,29],on:[33,32],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
  {id:'chain',at:[54,41],on:[24,52],side:'br mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'You are given a word. Reply with one that starts with its last letter, then the computer replies to yours. No repeats, and your time shrinks every turn.'},
- {id:'tiles',at:[58,73],on:[20,82],side:'mb',name:'Afterglow',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
- {id:'sums',at:[85,76],on:[72,80],side:'mb',name:'Countdown',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in 45 seconds. They get harder, and a slip costs 2 seconds.'},
- {id:'shade',at:[88,36],on:[79,47],side:'t mt',name:'Odd one out',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
+ {id:'tiles',at:[56,68],on:[20,82],side:'mb',name:'Afterglow',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
+ {id:'sums',at:[76,69],on:[72,80],side:'mb',name:'Countdown',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in 45 seconds. They get harder, and a slip costs 2 seconds.'},
+ {id:'shade',at:[83,35],on:[79,47],side:'t mt',name:'Odd one out',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
 
 const val=(g,n)=>g.unit==='level'?`Level ${n}`:g.unit==='words'?count(n,'word'):`${n} ${g.unit}`;
+// A glimpse of each game, shown as you fly up to it.
+const peeks={
+ typing:`<span>The ferry was la<i>te, so</i></span>`,
+ colour:`<b style="color:#f04fa8;font-size:1.6em">BLUE</b>`,
+ stars:`<svg viewBox="0 0 190 112"><path d="M20 88L70 22L118 74L172 30" fill="none" stroke="#ffd94d" stroke-width="2.5"/>${[[20,88],[70,22],[118,74],[172,30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff9e3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#10174d">${[2,4,1,3][i]}</text>`).join('')}</svg>`,
+ chain:`<span>plane<em>t</em></span><span><em>t</em>ige<em>r</em></span><span><em>r</em>ocket</span>`,
+ tiles:`<span class="nine">${[0,1,0,0,0,1,1,0,0].map(x=>`<u class="${x?'on':''}"></u>`).join('')}</span>`,
+ sums:`<b style="font-size:1.6em">17 + 26</b>`,
+ shade:`<span class="nine">${[0,0,0,0,0,0,0,1,0].map(x=>`<u style="background:${x?'#ff9478':'#ff6b47'}"></u>`).join('')}</span>`};
 const joins=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
 function home(){const lit=g=>best[g.id]!=null,net=(key,c)=>`<svg class="line ${c}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${joins.map(([a,b])=>`<path class="${lit(games[a])&&lit(games[b])?'lit':''}" d="M${games[a][key]}L${games[b][key]}"/>`).join('')}</svg>`;
+  const intro=$('cabin').firstElementChild;$('cabin').replaceChildren(intro);
+  intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><h2>${g.name}</h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div>`).join(''));
+  $('dipper').innerHTML=net('at','')+games.map((g,i)=>`<button data-stop="${i+1}" class="${lit(g)?'lit':''}" aria-label="${g.name}" title="${g.name}" style="left:${g.at[0]}%;top:${g.at[1]}%"></button>`).join('');
   $('map').innerHTML=net('at','d')+net('on','m')+games.map(g=>`<button class="star ${g.side} ${lit(g)?'lit':''}" data-g="${g.id}" style="--x:${g.at[0]};--y:${g.at[1]};--mx:${g.on[0]};--my:${g.on[1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0z"/></svg><span><b>${g.name}</b>${lit(g)?'Best: '+val(g,best[g.id]):g.tag}</span></button>`).join('')}
-$('map').onclick=e=>{const b=e.target.closest('.star');if(b)location.hash=b.dataset.g};
+$('home').onclick=e=>{const b=e.target.closest('[data-g]');if(b)location.hash=b.dataset.g};
 $('back').onclick=()=>{location.hash='sky-map'};
 
 function ready(g){stop();$('name').textContent=g.name;
@@ -251,11 +286,14 @@ function start(g){stop();g.run((n,notes)=>{stop();const was=best[g.id],top=was==
   const nx=games[(games.indexOf(g)+1)%games.length];
   stage.innerHTML=`<div class="play"><p class="lead" id="res" tabindex="-1" style="outline:0">${top?(was==null?'First score on the board':`New best. It was ${val(g,was)}`):was!=null?`Your best is still ${val(g,was)}`:'Nothing on the board yet'}</p><div class="big">${val(g,n)}</div><p class="stats">${notes.filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p><div class="row"><button class="btn go" id="again">Play again</button><button class="btn" id="next">Next: ${nx.name}</button></div></div>`;
   $('again').onclick=()=>start(g);$('next').onclick=()=>{location.hash=nx.id};$('res').focus({preventScroll:true})})}
-function route(){stop();const g=games.find(x=>'#'+x.id===location.hash);$('home').hidden=!!g;$('game').hidden=!g;scrollTo(0,0);g?ready(g):home()}
+history.scrollRestoration='manual';
+let from=location.hash?null:0; // where you left the menu, so a game brings you back to the same place
+function route(){stop();const g=games.find(x=>'#'+x.id===location.hash);if(g&&!$('home').hidden&&$('map').innerHTML)from=scrollY;
+  $('home').hidden=!!g;$('game').hidden=!g;if(g){scrollTo(0,0);ready(g)}else{home();flight.open(from)}}
 addEventListener('hashchange',route);
 
-$('dust').innerHTML=Array.from({length:90},(_,i)=>`<circle class="${i%6?'':'tw'}" style="animation-delay:-${i%5}s" cx="${(i*61.8)%100}%" cy="${(i*i*7.3+i*13)%88}%" r="${i%9?1:2}" opacity="${i%3?.45:.8}"/>`).join('');
 route();
 }
 </script>
+<script src="earth.js"></script>
 </body></html>
