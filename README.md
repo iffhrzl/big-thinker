@@ -34,6 +34,6 @@ Then go to http://localhost:8000.
 
 The word list is built from [an-array-of-english-words](https://www.npmjs.com/package/an-array-of-english-words) (MIT, copyright 2014 Zeke Sikelianos) and [subtlex-word-frequencies](https://www.npmjs.com/package/subtlex-word-frequencies) (ISC). Constellation shapes are simplified.
 
-Background photo by [Joshua Woroniecki](https://unsplash.com/@joshuaworoniecki) on [Unsplash](https://unsplash.com/photos/silhouette-of-trees-under-blue-sky-0289jpHHk0o), loaded from Unsplash.
+Background photo by [NASA](https://unsplash.com/@nasa) on [Unsplash](https://unsplash.com/photos/crescent-earth-seen-from-space-against-blackness-GkpYlUpUOIY): a crescent Earth taken by an Artemis II crew member. It loads from Unsplash.
 
 2026 A project by Iffah Rezali
