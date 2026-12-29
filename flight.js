@@ -2,16 +2,16 @@
 {
 const $=i=>document.getElementById(i),home=$('home'),track=$('flight'),cabin=$('cabin'),mini=$('mini'),orbit=$('orbit'),landing=$('landing'),space=$('space');
 const ctx=space.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
-const HOLD=.3;                               // part of each step, at both ends, where the game stays still in front of you
-const step=()=>innerHeight*1.5,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const HOLD=.19;                              // part of each step, at both ends, where the game stays still in front of you
+const step=()=>innerHeight*2.4,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const last=()=>cabin.children.length-1;
 const place=y=>{const t=clamp(y/step(),0,last()+1),i=Math.floor(t),f=clamp((t-i-HOLD)/(1-2*HOLD));return i+f*f*(3-2*f)};
 
 const RANGE=10,NEAR=.12,stars=Array.from({length:innerWidth<700?320:620},()=>{const big=Math.random()<.13;
   return{x:(Math.random()-.5)*9,y:(Math.random()-.5)*7,z:Math.random()*RANGE,r:big?1.5+Math.random():.45+Math.random()*.7,c:Math.random()<.12?'255,226,150':Math.random()<.3?'170,200,255':'255,250,235'}});
-let W=0,H=0,D=1,cam=0,at=0,was=0,frame=0,now=-1;
+let W=0,H=0,D=1,cam=0,at=0,was=0,frame=0,now=-1,clock=0;
 // The landing: 0 before the Earth shows, 1 once it has rolled in, turned to a crescent and settled.
-const PIN=2.1,settled=()=>landing.offsetTop+innerHeight*PIN;
+const PIN=2.8,settled=()=>landing.offsetTop+innerHeight*PIN;
 const land=y=>calm.matches?1:clamp((y-landing.offsetTop+innerHeight*.45)/(innerHeight*(PIN+.3)));
 const arrive=()=>orbit.classList.toggle('coming',flight.land<.78);
 const fit=()=>{D=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;space.width=W*D;space.height=H*D;wake()};
@@ -29,10 +29,13 @@ const stops=()=>{[...cabin.children].forEach((el,k)=>{const d=k-at,z=1+d*7,seen=
   const k=Math.round(at),there=orbit.getBoundingClientRect().top<innerHeight*.55;mini.classList.toggle('away',there);
   if(k!==now){now=k;mini.querySelectorAll('[data-stop]').forEach(b=>{const on=+b.dataset.stop===k;b.toggleAttribute('aria-current',on);if(on)$('miniName').textContent=b.getAttribute('aria-label')});if(!k||k>last())$('miniName').textContent=k?'':'Pick a star'}};
 
-const tick=()=>{frame=0;const goal=place(scrollY),before=cam;at+=(goal-at)*.16;if(Math.abs(goal-at)<.0004)at=goal;
-  cam+=(at-was)*3.2+.0016;const beyond=clamp((scrollY-track.offsetHeight+innerHeight)/innerHeight);cam+=beyond*.0006;was=at;
-  const l=land(scrollY);flight.land+=(l-flight.land)*.14;if(Math.abs(l-flight.land)<.0005)flight.land=l;
-  paint(cam-before-.0016);stops();arrive();wake()};
+// Glide towards where the scroll says to be. TOP is the fastest it flies, in games per second, unless you jump far away.
+const GLIDE=4.2,TOP=.75;
+const tick=time=>{frame=0;const dt=Math.min(.05,Math.max(.001,(time-clock)/1000));clock=time;const beat=dt*60,ease=1-Math.exp(-dt*GLIDE);
+  const goal=place(scrollY),before=cam,far=Math.abs(goal-at),most=dt*(far>1.2?Math.max(TOP,far*1.4):TOP);at+=clamp((goal-at)*ease,-most,most);if(far<.0004)at=goal;
+  cam+=(at-was)*3.2+.0016*beat;const beyond=clamp((scrollY-track.offsetHeight+innerHeight)/innerHeight);cam+=beyond*.0006*beat;was=at;
+  const l=land(scrollY);flight.land+=(l-flight.land)*ease;if(Math.abs(l-flight.land)<.0005)flight.land=l;
+  paint((cam-before)/beat-.0016);stops();arrive();wake()};
 const wake=()=>{if(!frame&&!home.hidden&&!document.hidden&&!calm.matches)frame=requestAnimationFrame(tick)};
 const still=()=>{if(calm.matches){at=0;paint(0);cabin.firstElementChild.style.cssText=''}};
 
