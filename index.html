@@ -6,21 +6,25 @@
 <meta property="og:description" content="Seven quick brain games, one for each star of the Big Dipper.">
 <link rel="icon" href="favicon.svg">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Figtree:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#2743dc,#141b63);--low:light-dark(#14237f,#090d38);--ink:#fff9e3;--star:#ffd94d;--hot:#ff6b47;--paper:#f8f9ff}
+:root{color-scheme:light dark;--bg:#06124a;--low:#000;--ink:#fff9e3;--star:#ffd94d;--hot:#ff6b47;--paper:#f8f9ff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:repeating-radial-gradient(circle at 68% 640px,#0000 0 118px,#ffffff1f 118px 119px) var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:Unbounded,Figtree,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
 p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}[hidden]{display:none!important}
-main{flex:1;display:flex;flex-direction:column}#game{width:min(1000px,100% - 32px);margin:auto;padding:clamp(22px,3vw,40px) 0 clamp(28px,4vw,56px)}
+/* Photo by Joshua Woroniecki on Unsplash: https://unsplash.com/photos/0289jpHHk0o */
+main{--photo:url("https://images.unsplash.com/photo-1595520519880-a86c48ea536c?fm=jpg&q=70&w=2200&auto=format&fit=crop");flex:1;display:flex;flex-direction:column;background:linear-gradient(#00093066,#00093080 60%,#0000) ,var(--photo) center bottom/cover}
+@media(max-width:640px){main{--photo:url("https://images.unsplash.com/photo-1595520519880-a86c48ea536c?fm=jpg&q=65&w=1500&auto=format&fit=crop")}}
+#game{width:min(1000px,100% - 32px);margin:auto;padding:clamp(22px,3vw,40px) 0 clamp(28px,4vw,56px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
 <style>
-#home{flex:1;position:relative;overflow:hidden;padding-top:clamp(24px,4vw,48px)}
+#home{flex:1;padding:clamp(24px,4vw,48px) 0 clamp(60px,9vw,120px);text-shadow:0 1px 10px #00093099}
 header{position:relative;z-index:2;width:min(1120px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(34px,6.4vw,68px)}header p{max-width:36ch;font-size:17px}
 .map{position:relative;z-index:1;width:min(1120px,100% - 32px);height:590px;margin:0 auto}
@@ -29,19 +33,12 @@ h1{font-size:clamp(34px,6.4vw,68px)}header p{max-width:36ch;font-size:17px}
 .star svg{display:block;width:48px;height:48px;fill:#fff9e3;transition:transform .25s;overflow:visible}.star.lit svg{fill:var(--star)}.star:hover svg{transform:scale(1.35) rotate(45deg)}
 .star>span{position:absolute;width:150px;left:50%;margin-left:-75px;top:100%;text-align:center;font-size:15px;line-height:1.25}.star b{display:block;font:700 16px/1.2 Unbounded,Figtree,sans-serif;margin-bottom:3px}
 .star.t>span{top:auto;bottom:100%}.star.br>span{left:88%;top:74%;margin:0;text-align:left}.star.tr>span{top:auto;bottom:88%;margin-left:4px;text-align:left}
-.land{position:absolute;inset:auto 0 0;width:100%;height:210px;display:block}.dust{position:absolute;inset:0;width:100%;height:100%;fill:#fff9e3}
-.scope{position:absolute;z-index:1;bottom:52px;left:max(16%,calc(50% - 400px));width:210px;height:230px}
-.dust .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.25}}
-@media(max-width:640px){.map{height:690px;margin-bottom:96px}.line.d{display:none}.line.m{display:block}.star{left:calc(var(--mx)*1%);top:calc(var(--my)*1%)}.star>span,.star.t>span,.star.tr>span{width:136px;margin-left:-68px}
-.star.mr>span{left:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-left:2px;text-align:left}.star.mi>span{left:78%;top:78%;bottom:auto;margin:0;text-align:left}.star.mb>span{top:92%;bottom:auto}.star.mt>span{top:auto;bottom:92%}
-.scope{width:104px;height:114px;bottom:30px;left:auto;right:14px}.land{height:110px}}
+@media(max-width:640px){.map{height:690px;margin-bottom:70px}.line.d{display:none}.line.m{display:block}.star{left:calc(var(--mx)*1%);top:calc(var(--my)*1%)}.star>span,.star.t>span,.star.tr>span{width:136px;margin-left:-68px}
+.star.mr>span{left:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-left:2px;text-align:left}.star.mi>span{left:78%;top:78%;bottom:auto;margin:0;text-align:left}.star.mb>span{top:92%;bottom:auto}.star.mt>span{top:auto;bottom:92%}}
 </style>
 <section id="home">
-<svg class="dust" id="dust" aria-hidden="true"></svg>
 <header><h1>The Big Thinker</h1><p>Seven quick brain games, one for each star of the Big Dipper. Play them all to light it up.</p></header>
 <div class="map" id="map"></div>
-<svg class="land" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120C150 40 330 60 480 130S800 190 1000 110V210H0z" fill="var(--low)" opacity=".5"/><path d="M0 165C130 105 300 110 450 165S780 205 1000 160V210H0z" fill="var(--low)"/></svg>
-<svg class="scope" viewBox="0 0 210 230" aria-hidden="true"><path d="M96 118L52 226M104 118L112 228M110 116L160 222" stroke="#fff9e3" stroke-width="7" stroke-linecap="round"/><path d="M74 172L136 172" stroke="#fff9e3" stroke-width="4"/><g transform="rotate(-38 102 104)"><rect x="6" y="94" width="26" height="22" rx="4" fill="#fff9e3"/><rect x="28" y="86" width="60" height="38" rx="4" fill="#ff6b47"/><rect x="28" y="108" width="60" height="16" rx="4" fill="#cf4526"/><rect x="84" y="78" width="100" height="54" rx="5" fill="#ff6b47"/><rect x="84" y="110" width="100" height="22" rx="5" fill="#cf4526"/><rect x="176" y="72" width="20" height="66" rx="5" fill="#fff9e3"/><rect x="104" y="78" width="10" height="54" fill="#ffd94d"/><rect x="50" y="68" width="46" height="11" rx="5" fill="#fff9e3"/></g><circle cx="103" cy="112" r="12" fill="#ffd94d"/></svg>
 </section>
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:18px}.top h2{font-size:clamp(28px,5vw,44px);flex:1 1 auto}
@@ -77,7 +74,7 @@ h1{font-size:clamp(34px,6.4vw,68px)}header p{max-width:36ch;font-size:17px}
 <style>
 footer{background:var(--low);color:#fff9e3;padding:22px max(16px,5vw);display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}footer p{margin-right:auto}footer a{padding:10px 0}
 </style>
-<footer><p>2026 A project by Iffah Rezali</p><a href="https://iffahrezali.framer.website">Portfolio</a><a href="https://iffhrzl.github.io">More projects</a><a href="https://github.com/iffhrzl">GitHub</a></footer>
+<footer><p>2026 A project by Iffah Rezali</p><a href="https://iffahrezali.framer.website">Portfolio</a><a href="https://github.com/iffhrzl">GitHub</a><a href="https://iffhrzl.github.io">More projects</a></footer>
 <script>
 {
 const $=i=>document.getElementById(i), stage=$('stage'), rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -254,7 +251,6 @@ function start(g){stop();g.run((n,notes)=>{stop();const was=best[g.id],top=was==
 function route(){stop();const g=games.find(x=>'#'+x.id===location.hash);$('home').hidden=!!g;$('game').hidden=!g;scrollTo(0,0);g?ready(g):home()}
 addEventListener('hashchange',route);
 
-$('dust').innerHTML=Array.from({length:90},(_,i)=>`<circle class="${i%6?'':'tw'}" style="animation-delay:-${i%5}s" cx="${(i*61.8)%100}%" cy="${(i*i*7.3+i*13)%88}%" r="${i%9?1:2}" opacity="${i%3?.45:.8}"/>`).join('');
 route();
 }
 </script>
