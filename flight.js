@@ -26,8 +26,9 @@ const paint=speed=>{ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);const f
 
 const stops=()=>{[...cabin.children].forEach((el,k)=>{const d=k-at,z=1+d*7,seen=d<.85&&z>.22;el.style.visibility=seen?'visible':'hidden';if(!seen)return;
     el.style.opacity=d>0?clamp((.8-d)/.55):clamp(1+d*11);el.style.transform=`scale(${1/z})`;el.style.pointerEvents=Math.abs(d)<.05?'auto':'none'});
-  const k=Math.round(at),there=orbit.getBoundingClientRect().top<innerHeight*.55;mini.classList.toggle('away',there);
-  if(k!==now){now=k;mini.querySelectorAll('[data-stop]').forEach(b=>{const on=+b.dataset.stop===k;b.toggleAttribute('aria-current',on);if(on)$('miniName').textContent=b.getAttribute('aria-label')});if(!k||k>last())$('miniName').textContent=k?'':'Pick a star'}};
+  mini.classList.toggle('away',flight.land>.78);mini.style.setProperty('--go',((Math.min(at,last())+flight.land)/(last()+1)).toFixed(4));
+  const k=flight.land>.12?'orbit':Math.min(Math.round(at),last());
+  if(k!==now){now=k;mini.querySelectorAll('button').forEach(b=>b.dataset.stop===String(k)?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))}};
 
 // Glide towards where the scroll says to be. TOP is the fastest it flies, in games per second, unless you jump far away.
 const GLIDE=4.2,TOP=.75;
@@ -41,6 +42,15 @@ const still=()=>{if(calm.matches){at=0;paint(0);cabin.firstElementChild.style.cs
 
 const jump=k=>{const y=k==='orbit'?(calm.matches?landing.offsetTop:settled()):k*step();scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})};
 home.addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(b)jump(b.dataset.stop==='orbit'?'orbit':+b.dataset.stop)});
+// Dot to dot: if you stop scrolling in the empty space between two games, carry on to the next one.
+let idle=0,lastY=0,way=1,touch=false;
+const settle=()=>{if(touch||home.hidden||calm.matches)return;const t=scrollY/step();if(t<last()&&Math.abs(t-Math.round(t))>HOLD)jump(way>0?Math.ceil(t):Math.floor(t))};
+const later=()=>{clearTimeout(idle);idle=setTimeout(settle,220)};
+addEventListener('scroll',()=>{if(scrollY!==lastY)way=scrollY>lastY?1:-1;lastY=scrollY;later()},{passive:true});
+addEventListener('touchstart',()=>touch=true,{passive:true});for(const e of['touchend','touchcancel'])addEventListener(e,()=>{touch=false;later()},{passive:true});
+// Left and right arrow keys go one stop back or on.
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||home.hidden||calm.matches||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();
+  const here=scrollY>landing.offsetTop-innerHeight*.45?last()+1:Math.round(scrollY/step()),to=clamp(here+d,0,last()+1);jump(to>last()?'orbit':to)});
 document.addEventListener('visibilitychange',wake);addEventListener('resize',()=>{size();fit();still()});calm.addEventListener('change',()=>{size();still();wake()});
 const size=()=>{landing.style.height=calm.matches?'':orbit.offsetHeight+innerHeight*(PIN+.12)+'px';track.style.height=calm.matches?'':step()*(last()+.78)+innerHeight+'px'};
 // Called by the page each time the menu opens. y is where to come back to, or null for the Earth.
