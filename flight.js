@@ -11,7 +11,7 @@ const RANGE=10,NEAR=.12,stars=Array.from({length:innerWidth<700?320:620},()=>{co
   return{x:(Math.random()-.5)*9,y:(Math.random()-.5)*7,z:Math.random()*RANGE,r:big?1.5+Math.random():.45+Math.random()*.7,c:Math.random()<.12?'255,226,150':Math.random()<.3?'170,200,255':'255,250,235'}});
 let W=0,H=0,D=1,cam=0,at=0,was=0,frame=0,now=-1,clock=0;
 // The landing: 0 before the Earth shows, 1 once it has rolled in, turned to a crescent and settled.
-const PIN=2.8,settled=()=>landing.offsetTop+innerHeight*PIN;
+const PIN=2.8,settled=()=>landing.offsetTop+landing.offsetHeight-orbit.offsetHeight;
 const land=y=>calm.matches?1:clamp((y-landing.offsetTop+innerHeight*.45)/(innerHeight*(PIN+.3)));
 const arrive=()=>orbit.classList.toggle('coming',flight.land<.78);
 const fit=()=>{D=Math.min(devicePixelRatio||1,1.6);W=document.documentElement.clientWidth;H=cabin.clientHeight||innerHeight;trail=[];space.width=W*D;space.height=H*D;wake()};
@@ -70,7 +70,7 @@ addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,Arro
   const here=scrollY>landing.offsetTop-innerHeight*.45?last()+1:Math.round(scrollY/step()),to=clamp(here+d,0,last()+1);jump(to>last()?'orbit':to)});
 document.addEventListener('visibilitychange',wake);addEventListener('resize',()=>{size();fit();still()});calm.addEventListener('change',()=>{size();still();wake()});
 document.fonts?.ready.then(()=>measure());document.fonts?.addEventListener?.('loadingdone',()=>measure());
-const size=()=>{measure();landing.style.height=calm.matches?'':orbit.offsetHeight+innerHeight*(PIN+.12)+'px';track.style.height=calm.matches?'':step()*(last()+.78)+innerHeight+'px'};
+const size=()=>{measure();orbit.style.setProperty('--foot',document.querySelector('footer').offsetHeight+'px');landing.style.height=calm.matches?'':orbit.offsetHeight+innerHeight*(PIN+.12)+'px';track.style.height=calm.matches?'':step()*(last()+.78)+innerHeight+'px'};
 // Called by the page each time the menu opens. y is where to come back to, or null for the Earth.
 window.flight={land:0,open(y){now=-1;size();fit();scrollTo(0,y??(calm.matches?landing.offsetTop:settled()));at=was=place(scrollY);flight.land=land(scrollY);arrive();still();wake()}};
 }
