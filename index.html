@@ -75,7 +75,7 @@ header p{max-width:36ch;font-size:17px}
 </section></div>
 </section>
 <style>
-.top{display:flex;flex-direction:column;gap:4px;margin-bottom:18px}.top h2{font-size:clamp(28px,5vw,44px)}#back{align-self:flex-end;min-height:44px;padding:8px 0;border:0;background:none;font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}#back:hover{color:var(--star)}
+.top{display:flex;flex-direction:column;gap:4px;margin-bottom:18px}.top h2{font-size:clamp(28px,5vw,44px)}#back{align-self:flex-start;min-height:44px;padding:8px 0;border:0;background:none;font-weight:600}#back u{text-decoration-thickness:1.5px;text-underline-offset:5px}#back:hover{color:var(--star)}
 .btn{min-height:46px;padding:10px 20px;border-radius:10px;border:2px solid currentColor;background:none;font-weight:800}
 .btn.go{background:var(--star);border-color:var(--star);color:#10174d}.btn.go:hover{background:#ffe27a;border-color:#ffe27a}.btn:hover{transform:translateY(-2px)}
 .stage{color-scheme:light;background:var(--paper);color:#10174d;--ink:#10174d;border-radius:28px;box-shadow:0 12px 0 var(--low);min-height:460px;padding:clamp(18px,3vw,34px);display:flex;flex-direction:column}
@@ -121,7 +121,7 @@ header p{max-width:36ch;font-size:17px}
 .grid .on{background:var(--hot)}.grid .bad{background:#10174d}.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 </style>
 <section id="game" hidden>
-<div class="top"><button id="back"><span aria-hidden="true">← </span>Back to the sky</button><h2 id="name" tabindex="-1"></h2></div>
+<div class="top"><button id="back"><span aria-hidden="true">←&nbsp; </span><u>Back to the sky</u></button><h2 id="name" tabindex="-1"></h2></div>
 <div class="stage" id="stage"></div>
 </section>
 </main>
