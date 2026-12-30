@@ -54,9 +54,9 @@ const start=async()=>{
   let spin=.35,tilt=.92,drift=0,vx=0,grab=null,last=0,seen=true,frame=0;
   const uTurn=u('turn'),uDrift=u('drift'),uPx=u('px'),uSun=u('sun');
   // The sun starts in front (a full Earth) and ends below and behind it (the crescent).
-  const front=[-.36,.32,.876],below=[.10,-.77,-.63],gap=Math.acos(front.reduce((s,v,i)=>s+v*below[i],0));
+  const front=[-.36,.32,.876],below=[.09,-.59,-.80],gap=Math.acos(front.reduce((s,v,i)=>s+v*below[i],0));
   const part=(x,a,b)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-  const size=()=>{const s=Math.min(1800,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2)));if(s&&canvas.width!==s){canvas.width=canvas.height=s;gl.viewport(0,0,s,s)}};
+  const size=()=>{const s=Math.min(2200,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2)));if(s&&canvas.width!==s){canvas.width=canvas.height=s;gl.viewport(0,0,s,s)}};
   const draw=now=>{frame=0;const dt=Math.min(.05,(now-last)/1000);last=now;size();
     if(!grab){if(!calm.matches){spin-=dt*.035;drift-=dt*.006}spin+=vx*dt;vx*=Math.exp(-dt*2.2)}
     // Roll in from the left, turn into a crescent, then settle under the stars.
