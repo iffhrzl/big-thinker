@@ -13,7 +13,7 @@ let W=0,H=0,D=1,cam=0,at=0,was=0,frame=0,now=-1,clock=0;
 // The landing: 0 before the Earth shows, 1 once it has rolled in, turned to a crescent and settled.
 const PIN=2.8,settled=()=>landing.offsetTop+landing.offsetHeight-orbit.offsetHeight;
 const land=y=>calm.matches?1:clamp((y-landing.offsetTop+innerHeight*.45)/(innerHeight*(PIN+.3)));
-const arrive=()=>orbit.classList.toggle('coming',flight.land<.78);
+let there=false;const arrive=()=>{const now=flight.land>=.78;orbit.classList.toggle('coming',!now);if(now!==there){there=now;dispatchEvent(new CustomEvent('landed',{detail:now}))}}; // tells the page when the seven games come into view
 const fit=()=>{D=Math.min(devicePixelRatio||1,1.6);W=document.documentElement.clientWidth;H=cabin.clientHeight||innerHeight;trail=[];space.width=W*D;space.height=H*D;wake()};
 
 const paint=speed=>{ctx.setTransform(D,0,0,D,0,0);ctx.clearRect(0,0,W,H);const f=Math.max(W,H)*.55,tail=clamp(speed*2.6,-1.6,1.6);ctx.lineCap='round';
@@ -72,5 +72,5 @@ document.addEventListener('visibilitychange',wake);addEventListener('resize',()=
 document.fonts?.ready.then(()=>measure());document.fonts?.addEventListener?.('loadingdone',()=>measure());
 const size=()=>{measure();orbit.style.setProperty('--foot',document.querySelector('footer').offsetHeight+'px');landing.style.height=calm.matches?'':orbit.offsetHeight+innerHeight*(PIN+.12)+'px';track.style.height=calm.matches?'':step()*(last()+.78)+innerHeight+'px'};
 // Called by the page each time the menu opens. y is where to come back to, or null for the Earth.
-window.flight={land:0,open(y){now=-1;size();fit();scrollTo(0,y??(calm.matches?landing.offsetTop:settled()));at=was=place(scrollY);flight.land=land(scrollY);arrive();still();wake()}};
+window.flight={land:0,open(y){now=-1;there=false;size();fit();scrollTo(0,y??(calm.matches?landing.offsetTop:settled()));at=was=place(scrollY);flight.land=land(scrollY);arrive();still();wake()}};
 }

@@ -75,6 +75,8 @@ header p{max-width:36ch;font-size:17px}
 .star i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#737c9f;transition:transform .25s,background .25s}.star:hover i{background:#fff9e3;transform:scale(1.35)}
 .star.lit i{width:22px;height:22px;margin:-11px;background:radial-gradient(circle at 42% 36%,#fff,#ffe07a 45%,#ffb52e);box-shadow:0 0 14px 2px #ffd94d99}
 .star.lit i::after{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,#ffd94d80 22%,#ffd94d2e 45%,#ffd94d00 70%);animation:beaming 2.8s ease-in-out calc(var(--i)*-.4s) infinite}@keyframes beaming{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1.15);opacity:1}}
+/* The visiting dot: before anything has been played, it hops through all seven games, then fades out (see tour). */
+.guide{position:absolute;z-index:1;left:0;top:0;width:24px;height:24px;margin:-12px;border-radius:50%;pointer-events:none;background:#ffd94d}.guide:first-of-type{z-index:2;background:radial-gradient(circle at 42% 36%,#fff,#ffe07a 45%,#ffb52e);box-shadow:0 0 22px 4px #ffd94d99}
 .star>span{position:absolute;width:150px;left:50%;margin-left:-75px;top:100%;text-align:center;font-size:15px;line-height:1.25}.star b{display:block;font:700 16px/1.2 Unbounded,Figtree,sans-serif;margin-bottom:3px}
 .star.t>span{top:auto;bottom:100%}.star.bl>span{left:auto;right:84%;top:74%;margin:0;text-align:right}.star.tl>span{left:auto;right:56%;top:auto;bottom:80%;margin:0;text-align:right}.star.tr>span{top:auto;bottom:88%;margin-left:4px;text-align:left}
 @media(max-width:640px){#orbit{min-height:520px}#orbit header{row-gap:6px}#orbit header p{font-size:15px;line-height:1.35}.map{height:auto;max-height:none;flex:1;margin:clamp(0px,(100vh - 640px)*.2,40px) auto 82px}#orbit h2{font-size:min(7.4vw,34px)}.star>span{white-space:nowrap}.line.d{display:none}.line.m{display:block}.star{left:calc(var(--mx)*1%);top:calc(var(--my)*1%)}.star>span,.star.t>span,.star.tr>span,.star.tl>span,.star.bl>span{left:50%;right:auto;width:136px;margin-left:-68px;text-align:center}
@@ -395,6 +397,23 @@ function home(){const lit=g=>best[g.id]!=null,net=(key,c)=>`<svg class="line ${c
   intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><h2 aria-label="${g.name}"><span aria-hidden="true">${perch(g.name,g.dot)}</span></h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div>`).join(''));$('cabin').querySelectorAll('.peek').forEach((p,i)=>perform(p,scenes[games[i].id]));
   $('dots').innerHTML=[['Start',0],...games.map((g,i)=>[g.name,i+1,lit(g)]),['All games','orbit']].map(([name,to,on])=>`<button data-stop="${to}" class="${on?'lit':''}"><span>${name}</span></button>`).join('');
   $('map').innerHTML=net('at','d')+net('on','m')+games.map((g,i)=>`<button class="star ${g.side} ${lit(g)?'lit':''}" data-g="${g.id}" style="--i:${i};--x:${g.at[0]};--y:${g.at[1]};--mx:${g.on[0]};--my:${g.on[1]}"><i></i><span><b>${g.name}</b>${lit(g)?'Best: '+val(g,best[g.id]):g.tag}</span></button>`).join('')}
+// Before anything has been played, a glowing dot shows the way round: in from the left, a hop to each game in turn, then gone.
+const HOP=560,REST=150;let touring=0;
+function tour(){cancelAnimationFrame(touring);const map=$('map');map.querySelectorAll('.guide').forEach(e=>e.remove());
+  if(calm.matches||$('home').hidden||games.some(g=>best[g.id]!=null))return;
+  const all=[...map.querySelectorAll('.star')],at=i=>i<0?{x:-map.offsetLeft-40,y:map.offsetHeight*.1}:{x:all[i].offsetLeft+30,y:all[i].offsetTop+30};
+  const dots=[...Array(9)].map(()=>map.appendChild(Object.assign(document.createElement('b'),{className:'guide'}))),past=[];
+  const draw=(x,y,sx=1,sy=1)=>{past.unshift([x,y]);past.length=Math.min(past.length,17);dots.forEach((d,k)=>{const p=past[Math.min(k*2,past.length-1)],m=k?.8*(1-k/9):1;d.style.transform=`translate(${p[0]}px,${p[1]}px) scale(${m*sx},${m*sy})`;if(k)d.style.opacity=.38*(1-k/9)})};
+  let t=0,then=0,landed=-1;
+  const move=time=>{if(!dots[0].isConnected||$('home').hidden)return;t+=then?Math.min(40,time-then):0;then=time;
+    const i=Math.floor(t/(HOP+REST)),q=t-i*(HOP+REST);
+    if(i>=all.length){dots.slice(1).forEach(d=>d.remove());const T=dots[0].style.transform;dots[0].animate([{transform:T,opacity:1},{transform:T+' scale(1.7)',opacity:.8,offset:.35},{transform:T+' scale(0)',opacity:0}],{duration:600,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>dots[0].remove();return}
+    const a=at(i-1),b=at(i),u=Math.min(1,q/HOP),far=Math.hypot(b.x-a.x,b.y-a.y),squash=q>HOP?Math.sin((q-HOP)/REST*Math.PI)*.22:0;
+    draw(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u-4*Math.min(110,30+far*.28)*u*(1-u),1+squash,1-squash);
+    if(q>=HOP&&landed<i){landed=i;const d=all[i].querySelector('i');pop(d,0,1.5);glow(d)}
+    touring=requestAnimationFrame(move)};
+  draw(at(-1).x,at(-1).y);touring=requestAnimationFrame(move)}
+let soon=0;addEventListener('landed',e=>{clearTimeout(soon);if(e.detail)soon=setTimeout(tour,900);else{cancelAnimationFrame(touring);$('map').querySelectorAll('.guide').forEach(d=>d.remove())}});
 $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(b)location.hash=b.dataset.g};
 $('back').onclick=()=>{location.hash='sky-map'};
 
