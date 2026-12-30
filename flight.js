@@ -41,7 +41,7 @@ const leap=()=>{if(!spots.length)return;const i=Math.min(Math.floor(at),last()),
   trail.unshift({...p,on:fast>1.2});trail.length=Math.min(trail.length,22);
   trail.forEach((q,n)=>{if(!n||!q.on)return;const k=1-n/22;ctx.fillStyle=`rgba(255,217,77,${k*k*.4})`;ctx.beginPath();ctx.arc(q.x,q.y,q.s/2*k*.8,0,7);ctx.fill()})};
 
-const stops=()=>{[...cabin.children].forEach((el,k)=>{const d=k-at,z=1+d*7,seen=d<.85&&z>.22;el.style.visibility=seen?'visible':'hidden';if(!seen)return;
+const stops=()=>{[...cabin.children].forEach((el,k)=>{const d=k-at,z=1+d*7,seen=d<.85&&z>.22;el.inert=!seen;if(!seen){el.style.opacity=0;el.style.pointerEvents='none';return}
     el.style.opacity=d>0?clamp((.8-d)/.55):clamp(1+d*11);el.style.transform=`scale(${1/z})`;el.style.pointerEvents=Math.abs(d)<.05?'auto':'none'});
   mini.classList.toggle('away',flight.land>.3);leap();
   const k=flight.land>.12?'orbit':Math.min(Math.round(at),last());
