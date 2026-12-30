@@ -192,7 +192,7 @@ async function chain(end){
   const used=new Set;let score=0,long='',c,need;
   board('0 words',12,`<div class="train" id="train"><div class="track" id="track" role="log" aria-label="Word chain"></div></div><form id="form" class="play" style="padding:0">${field('Your next word')}<p class="note" id="note" role="status" style="color:inherit">Pick any word to start the train.</p><button class="btn go">Send word</button></form>`);
   const inp=$('answer');
-  const slide=()=>{const room=$('train').clientWidth,all=$('track').offsetWidth;$('train').classList.toggle('long',all>room);$('track').style.transform=`translateX(${all>room?room-all:(room-all)/2}px)`};
+  const slide=()=>{const last=$('track').lastElementChild;if(!last)return;const x=$('train').clientWidth/2-$('track').offsetWidth+last.offsetWidth/2;$('train').classList.toggle('long',x<0);$('track').style.transform=`translateX(${x}px)`}; // keeps the newest word in the middle
   const show=w=>{used.add(w);need=w.at(-1);$('track').insertAdjacentHTML('beforeend',car(w));slide()};
   addEventListener('resize',slide);jobs.push(()=>removeEventListener('resize',slide));
   const over=why=>end(score,[why,long?`longest word: ${long}`:''],`<div class="whole" role="group" aria-label="Your whole chain">${[...used].map(car).join('')}</div>`);
