@@ -31,12 +31,14 @@ main{flex:1;display:flex;flex-direction:column}
 #cabin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .stop{position:absolute;inset:0 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;will-change:transform,opacity}
 .stop+.stop{visibility:hidden}.stop h1{font-size:clamp(46px,10.5vw,140px);max-width:9ch}.stop h2{font-size:clamp(40px,8.6vw,112px)}.stop p{font-size:clamp(17px,1.8vw,22px);max-width:34ch}
-/* The round spot in each title where the glowing dot lands: over a dotless i, or inside an o. Sizes come from the Unbounded letters. */
+/* The round spot in each title where the glowing dot lands: over a dotless i. Sizes come from the Unbounded letters. */
 .perch{position:relative}.spot{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%}
-.spot.i{--s:.25em;left:.1585em;top:.269em}.spot.o{--s:.29em;left:.3955em;top:.7095em}.spot.O{--s:.39em;left:.482em;top:.62em}
+.spot.i{--s:.25em;left:.1585em;top:.269em}
 .stop .btn{margin-top:8px;min-width:150px;font-size:18px}.hint{width:56px;height:56px;margin-top:10px;padding:12px;border:0;border-radius:50%;background:none;color:#fff9e3;animation:nudge 1.6s ease-in-out infinite}.hint svg{display:block;width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.hint:hover{color:var(--star)}@keyframes nudge{50%{transform:translateY(9px)}}
 .peek{min-height:112px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(22px,2.6vw,32px);font-weight:600}
-.peek b{font-family:Unbounded,Figtree,sans-serif}.peek em{font-style:normal;color:var(--star)}.peek i{font-style:normal;color:#8590b8;border-left:3px solid var(--hot);margin-left:2px;padding-left:2px}
+.peek b{font-family:Unbounded,Figtree,sans-serif}.peek em{font-style:normal;color:var(--star)}
+/* A small copy of the typing game's row (see .type), typing by itself. */
+.peek .type{display:block;width:min(460px,calc(100vw - 104px));height:100px;font-size:clamp(25px,2.4vw,30px);line-height:96px;text-align:left;font-weight:400}
 .peek .nine{display:grid;grid-template-columns:repeat(3,32px);gap:6px}.nine u{height:32px;border-radius:7px;background:#2b3a86}.nine .on{background:var(--star)}
 .peek svg{width:190px;height:112px;overflow:visible}
 /* The glowing dot jumps from title to title (see flight.js). The small dots on the right are shortcuts to each stop. */
@@ -162,15 +164,18 @@ const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
 const lines=['The lighthouse keeper reads the same book every winter.','Rain on a tin roof is louder than any alarm clock.','She folded the map twice and still could not close it.','My neighbour waters plastic plants to keep up appearances.','Turn left at the clock tower, then follow the smell of bread.','Nobody remembers who won, only who laughed the hardest.','The ferry was late, so we counted jellyfish by the jetty.','A good telescope needs a dark field and a patient friend.','He parked under the only tree and called it good planning.','The cat owns the shop and the humans just pay the rent.','Keep your eyes ahead and let your fingers find the keys.','We took the slow train north and ate all the snacks by noon.','The kite got stuck, so we named the tree after it.','Some of the stars you see tonight have been shining for ages.'];
 
+// The sliding row of the typing game, also used by its preview: the markup, one letter's state, and which word is next.
+const row=text=>text.split(' ').map(w=>`<span class="w">${[...w].map(x=>`<i>${x}</i>`).join('')}</span>`).join('<i> </i>');
+const mark=(el,want,got)=>{const bad=got!=null&&got!==want;el.className=got==null?'':bad?'no':'ok';el.textContent=bad?(got===' '?'␣':got):want;el.dataset.want=want===' '?'space':want};
+const aim=(box,el)=>{box.style.transform=`translateX(${-el.offsetLeft}px)`;box.querySelector('.now')?.classList.remove('now');(el.closest('.w')||el.nextElementSibling).classList.add('now')};
+
 function typing(end){
   const text=shuffle(lines).join(' ');let keys=0,hits=0,c=null,old='';
-  board('0 wpm',30,`<p class="note" id="note" style="color:inherit">The clock starts on your first key.</p><div class="type"><div class="slot"><div class="text" id="text" aria-hidden="true">${text.split(' ').map(w=>`<span class="w">${[...w].map(x=>`<i>${x}</i>`).join('')}</span>`).join('<i> </i>')}</div></div><input id="answer" aria-label="Type the row of words" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`);
+  board('0 wpm',30,`<p class="note" id="note" style="color:inherit">The clock starts on your first key.</p><div class="type"><div class="slot"><div class="text" id="text" aria-hidden="true">${row(text)}</div></div><input id="answer" aria-label="Type the row of words" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`);
   const inp=$('answer'),box=$('text'),sp=box.querySelectorAll('i');let t0=0;
   const right=()=>[...inp.value].filter((x,i)=>x===text[i]).length;
   const wpm=s=>Math.round(right()/5/(s/60));
-  const paint=(a,b)=>{for(let i=a;i<=b&&i<sp.length;i++){const v=inp.value[i],bad=v!=null&&v!==text[i];sp[i].className=v==null?'':bad?'no':'ok';sp[i].textContent=bad?(v===' '?'␣':v):text[i];sp[i].dataset.want=text[i]===' '?'space':text[i]}
-    const at=sp[Math.min(inp.value.length,sp.length-1)],word=at.closest('.w')||at.nextElementSibling;box.style.transform=`translateX(${-at.offsetLeft}px)`;
-    box.querySelector('.now')?.classList.remove('now');word.classList.add('now')};
+  const paint=(a,b)=>{for(let i=a;i<=b&&i<sp.length;i++)mark(sp[i],text[i],inp.value[i]);aim(box,sp[Math.min(inp.value.length,sp.length-1)])};
   inp.onpaste=e=>e.preventDefault();
   inp.oninput=()=>{const v=inp.value=inp.value.replace(/[‘’]/g,"'").slice(0,text.length);
     if(!c){t0=performance.now();$('note').textContent='Go!';c=clock(30,()=>{inp.disabled=true;end(wpm(30),[`${keys?Math.round(hits/keys*100):0}% accuracy`,count(keys,'key')])})}
@@ -288,31 +293,43 @@ function shade(end){
 
 // In the order of the Big Dipper, from the tip of the handle round the bowl.
 // at: star position on wide screens, on: on phones, side: where each label sits.
-// dot: which letter of the name the glowing dot lands on (an i, o or O).
+// dot: which letter of the name the glowing dot lands on (always an i).
 const games=[
  {id:'typing',dot:1,at:[14,30],on:[14,8],side:'mr',name:'Light speed',tag:'Typing speed',unit:'wpm',run:typing,how:'Type the highlighted word as the row slides past, spaces included. You get 30 seconds, and only correct letters count. A wrong letter shows what you typed in red, with the right one above it.'},
  {id:'colour',dot:6,at:[28,0],on:[34,20],side:'t mr',name:'Red shift',tag:'Paint or word?',unit:'right',run:colour,how:'The word says one colour and is painted in another. Answer the question above it by typing or tapping. After five right, the question starts switching. A slip costs 2 seconds.'},
- {id:'stars',dot:1,at:[42,22],on:[28,33],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
+ {id:'stars',dot:2,at:[42,22],on:[28,33],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
  {id:'chain',dot:8,at:[57,45],on:[24,53],side:'bl mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'Start with any word, then keep the train going: each new word starts with the last letter of the one before. No repeats, and your time shrinks every turn.'},
- {id:'tiles',dot:7,at:[59,100],on:[20,85],side:'mb',name:'Afterglow',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
- {id:'sums',dot:1,at:[79,98],on:[72,83],side:'tl mb',name:'Countdown',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in 45 seconds. They get harder, and a slip costs 2 seconds.'},
- {id:'shade',dot:0,at:[86,32],on:[79,55],side:'t mt',name:'Odd one out',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
+ {id:'tiles',dot:2,at:[59,100],on:[20,85],side:'mb',name:'Twinkle',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
+ {id:'sums',dot:1,at:[79,98],on:[72,83],side:'tl mb',name:'Liftoff',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in the 45 seconds before liftoff. They get harder, and a slip costs 2 seconds.'},
+ {id:'shade',dot:1,at:[86,32],on:[79,55],side:'t mt',name:'Misfit',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
 
 const val=(g,n)=>g.unit==='level'?`Level ${n}`:g.unit==='words'?count(n,'word'):`${n} ${g.unit}`;
+// The typing preview plays itself: two slips, each fixed with a backspace (<), then it starts over.
+const sample='The ferry was late, so we counted jellyfish',strokes='The fert<ry was k<late, so ';
+function demo(box){const sp=box.querySelectorAll('i'),stop=box.closest('.stop');let typed='',n=0;
+  const show=()=>{sp.forEach((el,i)=>mark(el,sample[i],typed[i]));aim(box,sp[typed.length])};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){typed='The fert';return show()}
+  const beat=()=>{if(!box.isConnected)return;let wait=300;
+    if($('home').hidden||stop.style.pointerEvents!=='auto'){if(n){n=0;typed='';show()}} // wait until the player gets here
+    else if(n===strokes.length){n=0;typed='';show();wait=900}
+    else{const k=strokes[n++];typed=k==='<'?typed.slice(0,-1):typed+k;show();
+      const slip=k!=='<'&&!sample.startsWith(typed);wait=n===strokes.length?1700:strokes[n]==='<'?(slip&&k!=='<'?950:260):k==='<'?320:k===' '?210:110+Math.random()*70}
+    setTimeout(beat,wait)};
+  show();document.fonts?.ready.then(show);setTimeout(beat,600)}
 // A glimpse of each game, shown as you fly up to it.
 const peeks={
- typing:`<span>The ferry was la<i>te, so</i></span>`,
+ typing:`<span class="type"><span class="slot"><span class="text">${row(sample)}</span></span></span>`,
  colour:`<b style="color:#f04fa8;font-size:1.6em">BLUE</b>`,
  stars:`<svg viewBox="0 0 190 112"><path d="M20 88L70 22L118 74L172 30" fill="none" stroke="#ffd94d" stroke-width="2.5"/>${[[20,88],[70,22],[118,74],[172,30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff9e3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#10174d">${[2,4,1,3][i]}</text>`).join('')}</svg>`,
  chain:`<span>${car('tiger')}${car('read')}</span>`,
  tiles:`<span class="nine">${[0,1,0,0,0,1,1,0,0].map(x=>`<u class="${x?'on':''}"></u>`).join('')}</span>`,
  sums:`<b style="font-size:1.6em">17 + 26</b>`,
  shade:`<span class="nine">${[0,0,0,0,0,0,0,1,0].map(x=>`<u style="background:${x?'#ff9478':'#ff6b47'}"></u>`).join('')}</span>`};
-const perch=(name,n)=>{const c=name[n];return name.slice(0,n)+`<span class="perch">${c==='i'?'ı':c}<i class="spot ${c}"></i></span>`+name.slice(n+1)};
+const perch=(name,n)=>name.slice(0,n)+'<span class="perch">ı<i class="spot i"></i></span>'+name.slice(n+1);
 const joins=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
 function home(){const lit=g=>best[g.id]!=null,net=(key,c)=>`<svg class="line ${c}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${joins.map(([a,b])=>`<path class="${lit(games[a])&&lit(games[b])?'lit':''}" d="M${games[a][key]}L${games[b][key]}"/>`).join('')}</svg>`;
   const intro=$('cabin').firstElementChild;$('cabin').replaceChildren(intro);
-  intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><h2 aria-label="${g.name}"><span aria-hidden="true">${perch(g.name,g.dot)}</span></h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div>`).join(''));
+  intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><h2 aria-label="${g.name}"><span aria-hidden="true">${perch(g.name,g.dot)}</span></h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div>`).join(''));demo($('cabin').querySelector('.peek .text'));
   $('dots').innerHTML=[['Start',0],...games.map((g,i)=>[g.name,i+1,lit(g)]),['All games','orbit']].map(([name,to,on])=>`<button data-stop="${to}" class="${on?'lit':''}"><span>${name}</span></button>`).join('');
   $('map').innerHTML=net('at','d')+net('on','m')+games.map(g=>`<button class="star ${g.side} ${lit(g)?'lit':''}" data-g="${g.id}" style="--x:${g.at[0]};--y:${g.at[1]};--mx:${g.on[0]};--my:${g.on[1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0z"/></svg><span><b>${g.name}</b>${lit(g)?'Best: '+val(g,best[g.id]):g.tag}</span></button>`).join('')}
 $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(b)location.hash=b.dataset.g};

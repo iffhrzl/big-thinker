@@ -8,9 +8,9 @@ Seven quick brain games, one for each star of the Big Dipper. Play them all to l
 | Red shift | Name the paint colour, not the word (then the question starts switching) |
 | Join the stars | Remember the order of the stars and draw 11 real constellations |
 | Word chain | Type words that each start with the last letter of the one before. They link up like a train |
-| Afterglow | Tile memory |
-| Countdown | Quick sums, 45 seconds |
-| Odd one out | Find the tile in a slightly different shade |
+| Twinkle | Tile memory |
+| Liftoff | Quick sums, 45 seconds |
+| Misfit | Find the tile in a slightly different shade |
 
 Best scores are saved in the player's own browser.
 
