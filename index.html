@@ -93,7 +93,7 @@ header p{max-width:36ch;font-size:17px}
 .type{--caret:50%;position:relative;width:100%;height:120px;border:2px solid #10174d;border-radius:20px;background:#fff;overflow:hidden;font-size:clamp(25px,3.6vw,36px);line-height:116px}
 .slot{position:absolute;inset:0;-webkit-mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}
 .text{position:absolute;left:var(--caret);top:0;white-space:pre;color:#5d6390;transition:transform .13s ease-out}
-.text i{font-style:normal}.text .now{color:#10174d;background:#ffe89a;box-shadow:0 0 0 .2em #ffe89a;border-radius:.08em}.text .ok{color:#8d94bb}.text .now .ok{color:#17803a}.text .no{color:#b3200a;background:#ffc9ba;border-radius:3px}
+.text i{font-style:normal}.text .now{color:#10174d;background:#ffe89a;box-shadow:0 0 0 .2em #ffe89a;border-radius:.08em}.text .ok{color:#d3d7ea}.text .no{color:#efc3b8}.text .now .ok{color:#17803a}.text .now .no{color:#b3200a;background:#ffc9ba;border-radius:3px}
 .type::after{content:"";position:absolute;left:var(--caret);top:50%;width:3px;height:1.5em;margin:-.75em 0 0 -2px;border-radius:2px;background:var(--hot)}
 .type input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.type:focus-within{outline:3px solid #ffe89a;outline-offset:3px}
 @media(max-width:640px){.type{--caret:36%}}
@@ -153,7 +153,7 @@ function typing(end){
   const right=()=>[...inp.value].filter((x,i)=>x===text[i]).length;
   const wpm=s=>Math.round(right()/5/(s/60));
   const paint=(a,b)=>{for(let i=a;i<=b&&i<sp.length;i++)sp[i].className=i<inp.value.length?(inp.value[i]===text[i]?'ok':'no'):'';
-    const at=sp[Math.min(inp.value.length,sp.length-1)],word=at.closest('.w')||at.previousElementSibling;box.style.transform=`translateX(${-at.offsetLeft}px)`;
+    const at=sp[Math.min(inp.value.length,sp.length-1)],word=at.closest('.w')||at.nextElementSibling;box.style.transform=`translateX(${-at.offsetLeft}px)`;
     box.querySelector('.now')?.classList.remove('now');word.classList.add('now')};
   inp.onpaste=e=>e.preventDefault();
   inp.oninput=()=>{const v=inp.value=inp.value.replace(/[‘’]/g,"'").slice(0,text.length);
