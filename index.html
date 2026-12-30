@@ -49,8 +49,9 @@ main{flex:1;display:flex;flex-direction:column}
 /* The see-through circle that stands for the player's finger or mouse. */
 .tap{position:absolute;z-index:2;left:0;top:0;width:26px;height:26px;margin:-13px;box-sizing:border-box;border:3px solid #fff;border-radius:50%;background:#ffffff4d;box-shadow:0 0 0 2px #10174d99,0 2px 10px #0008;opacity:0;transition:translate .42s cubic-bezier(.4,0,.2,1),opacity .25s}.tap.in{opacity:1}
 /* The glowing dot jumps from title to title (see flight.js). The small dots on the right are shortcuts to each stop. */
-#mini{position:fixed;z-index:5;inset:0;overflow:hidden;pointer-events:none;transition:opacity .5s,visibility .5s}#mini.away{opacity:0;visibility:hidden}
-#ball{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle at 42% 36%,#fff,#ffe07a 45%,#ffb52e);box-shadow:0 0 26px 4px #ffd94d8c,0 0 80px 14px #ff6b4738;will-change:transform}
+#mini{position:fixed;z-index:5;inset:0;overflow:hidden;pointer-events:none}#dots,#skip{transition:opacity .4s,visibility .4s}#mini.away :is(#dots,#skip){opacity:0;visibility:hidden}
+#mini>b{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px;border-radius:50%;background:#ffd94d;opacity:0;will-change:transform}
+#mini>#ball{opacity:1;background:radial-gradient(circle at 42% 36%,#fff,#ffe07a 45%,#ffb52e);box-shadow:0 0 26px 4px #ffd94d8c,0 0 80px 14px #ff6b4738;will-change:transform}
 #dots{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid}
 #dots button{pointer-events:auto;position:relative;width:40px;height:36px;padding:0;border:0;background:none;font-size:15px;font-weight:600}
 #dots button::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#7f8ab4;transition:transform .25s,background .25s}
@@ -61,7 +62,7 @@ main{flex:1;display:flex;flex-direction:column}
 #landing{--dip:30px;margin-bottom:calc(var(--dip)*-1)}@media(max-width:640px){#landing{--dip:6px}}footer{position:relative;z-index:2}
 /* The last screen fills the window down to the footer, so nothing is left to scroll. --foot is the footer's height, set by flight.js. */
 #orbit{box-sizing:border-box;height:calc(100vh - var(--foot,72px) + var(--dip));height:calc(100svh - var(--foot,72px) + var(--dip));min-height:570px;display:flex;flex-direction:column;padding:clamp(16px,3.4vh,44px) 0 0;text-shadow:0 1px 8px #000}#orbit header{flex:none;margin-block:0}#orbit h2{font-size:clamp(30px,min(5vw,7.4vh),64px)}
-#orbit header,#orbit .map{transition:opacity .9s,visibility .9s}#orbit.coming header,#orbit.coming .map{opacity:0;visibility:hidden}
+#orbit header,#orbit .map{transition:opacity .9s,visibility .9s}#orbit.coming{pointer-events:none}#orbit.photo.coming{background:none}#orbit.coming header,#orbit.coming .map{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){.stop+.stop,.hint,#mini{display:none}.spot{background:var(--star)}#cabin{position:relative;height:70vh}}
 @media(max-width:640px){#dots{right:0}.stop{inset:0 30px}}
 header{position:relative;z-index:2;width:min(1120px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
@@ -397,23 +398,24 @@ function home(){const lit=g=>best[g.id]!=null,net=(key,c)=>`<svg class="line ${c
   intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><h2 aria-label="${g.name}"><span aria-hidden="true">${perch(g.name,g.dot)}</span></h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div>`).join(''));$('cabin').querySelectorAll('.peek').forEach((p,i)=>perform(p,scenes[games[i].id]));
   $('dots').innerHTML=[['Start',0],...games.map((g,i)=>[g.name,i+1,lit(g)]),['All games','orbit']].map(([name,to,on])=>`<button data-stop="${to}" class="${on?'lit':''}"><span>${name}</span></button>`).join('');
   $('map').innerHTML=net('at','d')+net('on','m')+games.map((g,i)=>`<button class="star ${g.side} ${lit(g)?'lit':''}" data-g="${g.id}" style="--i:${i};--x:${g.at[0]};--y:${g.at[1]};--mx:${g.on[0]};--my:${g.on[1]}"><i></i><span><b>${g.name}</b>${lit(g)?'Best: '+val(g,best[g.id]):g.tag}</span></button>`).join('')}
-// Before anything has been played, a glowing dot shows the way round: in from the left, a hop to each game in turn, then gone.
+// The dot has leapt from the last game onto the first one here. If nothing has been played yet, it hops on through all seven, then goes.
 const HOP=560,REST=150;let touring=0;
 function tour(){cancelAnimationFrame(touring);const map=$('map');map.querySelectorAll('.guide').forEach(e=>e.remove());
-  if(calm.matches||$('home').hidden||games.some(g=>best[g.id]!=null))return;
-  const all=[...map.querySelectorAll('.star')],at=i=>i<0?{x:-map.offsetLeft-40,y:map.offsetHeight*.1}:{x:all[i].offsetLeft+30,y:all[i].offsetTop+30};
+  if(calm.matches||$('home').hidden)return;
+  if(games.some(g=>best[g.id]!=null)){const d=(map.querySelector('.star:not(.lit)')||map.querySelector('.star:last-of-type')).querySelector('i');pop(d,0,1.5);glow(d);return}
+  const all=[...map.querySelectorAll('.star')],at=i=>({x:all[i].offsetLeft+30,y:all[i].offsetTop+30});
   const dots=[...Array(9)].map(()=>map.appendChild(Object.assign(document.createElement('b'),{className:'guide'}))),past=[];
   const draw=(x,y,sx=1,sy=1)=>{past.unshift([x,y]);past.length=Math.min(past.length,17);dots.forEach((d,k)=>{const p=past[Math.min(k*2,past.length-1)],m=k?.8*(1-k/9):1;d.style.transform=`translate(${p[0]}px,${p[1]}px) scale(${m*sx},${m*sy})`;if(k)d.style.opacity=.38*(1-k/9)})};
-  let t=0,then=0,landed=-1;
+  let t=HOP,then=0,landed=-1;
   const move=time=>{if(!dots[0].isConnected||$('home').hidden)return;t+=then?Math.min(40,time-then):0;then=time;
     const i=Math.floor(t/(HOP+REST)),q=t-i*(HOP+REST);
     if(i>=all.length){dots.slice(1).forEach(d=>d.remove());const T=dots[0].style.transform;dots[0].animate([{transform:T,opacity:1},{transform:T+' scale(1.7)',opacity:.8,offset:.35},{transform:T+' scale(0)',opacity:0}],{duration:600,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>dots[0].remove();return}
-    const a=at(i-1),b=at(i),u=Math.min(1,q/HOP),far=Math.hypot(b.x-a.x,b.y-a.y),squash=q>HOP?Math.sin((q-HOP)/REST*Math.PI)*.22:0;
+    const a=at(Math.max(0,i-1)),b=at(i),u=Math.min(1,q/HOP),far=Math.hypot(b.x-a.x,b.y-a.y),squash=q>HOP?Math.sin((q-HOP)/REST*Math.PI)*.22:0;
     draw(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u-4*Math.min(110,30+far*.28)*u*(1-u),1+squash,1-squash);
     if(q>=HOP&&landed<i){landed=i;const d=all[i].querySelector('i');pop(d,0,1.5);glow(d)}
     touring=requestAnimationFrame(move)};
-  draw(at(-1).x,at(-1).y);touring=requestAnimationFrame(move)}
-let soon=0;addEventListener('landed',e=>{clearTimeout(soon);if(e.detail)soon=setTimeout(tour,900);else{cancelAnimationFrame(touring);$('map').querySelectorAll('.guide').forEach(d=>d.remove())}});
+  draw(at(0).x,at(0).y);touring=requestAnimationFrame(move)}
+addEventListener('landed',e=>{if(e.detail)tour();else{cancelAnimationFrame(touring);$('map').querySelectorAll('.guide').forEach(d=>d.remove())}});
 $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(b)location.hash=b.dataset.g};
 $('back').onclick=()=>{location.hash='sky-map'};
 

@@ -59,15 +59,15 @@ const start=async()=>{
   const size=()=>{const s=Math.min(2200,Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,2)));if(s&&canvas.width!==s){canvas.width=canvas.height=s;gl.viewport(0,0,s,s)}};
   const draw=now=>{frame=0;const dt=Math.min(.05,(now-last)/1000);last=now;size();
     if(!grab){if(!calm.matches){spin-=dt*.035;drift-=dt*.006}spin+=vx*dt;vx*=Math.exp(-dt*2.2)}
-    // Roll in from the left, turn into a crescent, then settle under the stars.
-    const L=window.flight?flight.land:1,roll=part(L,0,.38),dusk=part(L,.34,.72),rest=part(L,.62,1),wide=canvas.offsetWidth,ball=wide/1.16;
-    const small=Math.min(1,.7*Math.min(innerWidth,innerHeight)/ball),scale=small+(1-small)*rest,x=-(1-roll)*(innerWidth+ball*small)/2,y=(1-rest)*(innerHeight*.5-canvas.offsetTop-wide/2);
+    // Peek in from the left beside the last game, roll to the middle, turn into a crescent, then settle under the stars.
+    const L=window.flight?flight.land:1,peek=part(window.flight?flight.peek:1,0,1),roll=part(L,.04,.6),dusk=part(L,.22,.74),rest=part(L,.4,1),wide=canvas.offsetWidth,ball=wide/1.16;
+    const small=Math.min(1,.7*Math.min(innerWidth,innerHeight)/ball),scale=small+(1-small)*rest,x=-(1-roll)*(innerWidth/2+ball*small*(.56-.34*peek)),y=(1-rest)*(innerHeight*.5-canvas.offsetTop-wide/2);
     canvas.style.transform=`translate(-50%,0) translate(${x}px,${y}px) scale(${scale})`;
     const s0=Math.sin((1-dusk)*gap),s1=Math.sin(dusk*gap),k=Math.sin(gap);gl.uniform3f(uSun,...front.map((v,i)=>(v*s0+below[i]*s1)/k));
-    gl.uniform2f(uTurn,spin-x/(ball*small/2),tilt-(1-dusk)*.6);gl.uniform1f(uDrift,drift);gl.uniform1f(uPx,2.32/canvas.width);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.uniform2f(uTurn,spin-x/(ball*small/2),tilt-(1-dusk)*.6);gl.uniform1f(uDrift,drift);gl.uniform1f(uPx,2.32/canvas.width);if(peek)gl.drawArrays(gl.TRIANGLES,0,3);
     if(!calm.matches||grab||Math.abs(vx)>.01)wake()};
   const wake=()=>{if(!frame&&seen&&!home.hidden&&!document.hidden)frame=requestAnimationFrame(draw)};
-  new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(canvas);
+  new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(orbit);
   document.addEventListener('visibilitychange',wake);addEventListener('resize',wake);
 
   // Drag anywhere in this section except a star. Sideways spins it, and a mouse can tilt it too.
