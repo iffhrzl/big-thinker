@@ -136,11 +136,10 @@ header p{max-width:36ch;font-size:17px}
 .whole{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 0;width:100%}.whole .car{font-size:clamp(14px,2.2vw,19px)}
 .peek .car{font-size:clamp(16px,2vw,24px)}
 .grid{display:grid;gap:8px;width:min(350px,100%)}.grid button{aspect-ratio:1;border:0;border-radius:9px;background:#dde2fb;padding:0}
-/* Tiles sink when pressed. A lit one shows a star and a wrong one a cross, so colour is never the only sign. --d staggers them. */
+/* Tiles sink when pressed. A right one turns yellow and springs, a wrong one turns red and shakes. --d staggers them. */
 .grid button{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}.grid button:active{transform:scale(.88)}@media(hover:hover){.grid button:hover:not(.on,.bad,:active){transform:scale(1.05)}}.grid.shut button{pointer-events:none}
-.memo button,.nine.memo u{display:grid;place-items:center;transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .28s var(--d,0s)}
-.memo button::after,.nine.memo u::after{content:"";width:58%;aspect-ratio:1;background:#10174d;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);transform:scale(0) rotate(-120deg);transition:transform .4s cubic-bezier(.3,1.5,.5,1) var(--d,0s)}
-.memo .on.on{background:var(--star)}.memo .bad.bad{background:#ff6b47}.memo .on.on::after,.memo .bad.bad::after{transform:none}.memo .bad.bad::after{width:46%;clip-path:polygon(18% 0,50% 32%,82% 0,100% 18%,68% 50%,100% 82%,82% 100%,50% 68%,18% 100%,0 82%,32% 50%,0 18%)}
+.memo button,.nine.memo u{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background .28s var(--d,0s)}
+.memo .on.on{background:var(--star)}.memo .bad.bad{background:#ff6b47}
 </style>
 <section id="game" hidden>
 <div class="top"><button id="back"><span aria-hidden="true">← </span>Back to the sky</button><h2 id="name" tabindex="-1"></h2></div>
