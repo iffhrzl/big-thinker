@@ -94,15 +94,14 @@ header p{max-width:36ch;font-size:17px}
 .type input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.type:focus-within{outline:3px solid #dde2fb;outline-offset:10px;border-radius:4px}
 .rule{padding:8px 18px;border-radius:8px;background:#dde2fb;font-weight:800;font-size:18px}.rule.says{background:#10174d;color:#fff}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(440px,100%)}.keys button{min-height:50px;border:2px solid #10174d;border-radius:10px;background:#fff;font-weight:600}.keys button:hover{background:#e9edff}
-/* Word chain: each word is a carriage, its last letter in a deeper shade. The train slides left and out of sight as it grows. */
+/* Word chain: each word is a carriage, its last letter in another colour. The train slides left and out of sight as it grows. */
 .train{width:100%;overflow:hidden;padding:6px 0}.train.long{-webkit-mask:linear-gradient(90deg,#0000,#000 14%);mask:linear-gradient(90deg,#0000,#000 14%)}
 .track{display:flex;width:max-content;transition:transform .55s cubic-bezier(.3,1.25,.5,1)}
-.car{--c:#dde2fb;--d:#a9b4f5;position:relative;display:inline-flex;align-items:stretch;border-radius:10px;overflow:visible;background:var(--c);color:#10174d;font:700 clamp(19px,3.4vw,30px)/1 Unbounded,Figtree,sans-serif;text-transform:uppercase;padding:.55em 0 .55em .6em}
-.car.me{--c:#ffe89a;--d:#ffc42e}.car b{margin:-.55em 0 -.55em .06em;padding:.55em .42em .55em .24em;border-radius:0 10px 10px 0;background:var(--d)}
+.car{position:relative;border-radius:10px;background:#ffe89a;color:#10174d;font:700 clamp(19px,3.4vw,30px)/1 Unbounded,Figtree,sans-serif;text-transform:uppercase;padding:.55em .6em}.car b{color:#c22f08}
 .car+.car{margin-left:14px}.car+.car::before{content:"";position:absolute;right:100%;top:50%;width:14px;height:6px;margin-top:-3px;background:#8c96cf}
 .track .car:last-child{animation:hitch .45s ease-out}@keyframes hitch{from{transform:translateX(70px);opacity:0}}
 .whole{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 0;width:100%}.whole .car{font-size:clamp(14px,2.2vw,19px)}
-.peek .car{font-size:clamp(16px,2vw,24px)}.peek .car b{color:inherit}
+.peek .car{font-size:clamp(16px,2vw,24px)}
 .grid{display:grid;gap:8px;width:min(350px,100%)}.grid button{aspect-ratio:1;border:0;border-radius:9px;background:#dde2fb;padding:0}
 .grid .on{background:var(--hot)}.grid .bad{background:#10174d}.shake{animation:sh .25s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 </style>
@@ -175,30 +174,27 @@ function colour(end){
 }
 
 let dict=null;
-const car=(w,me)=>`<span class="car ${me?'me':''}"><span>${w.slice(0,-1)}</span><b>${w.at(-1)}</b></span>`; // one carriage of the train
+const car=w=>`<span class="car">${w.slice(0,-1)}<b>${w.at(-1)}</b></span>`; // one carriage of the train
 async function chain(end){
   stage.innerHTML='<div class="play"><p class="lead">Opening the dictionary...</p></div>';
   let gone=false;jobs.push(()=>gone=true);
   if(!dict)try{const r=await fetch('words.json');if(!r.ok)throw 0;const all=await r.json();
-    dict={all:new Set(all),more:all.slice(0,20000).filter(w=>w.length<9),easy:all.slice(0,4000).filter(w=>w.length>3&&w.length<9&&!/[xqzjvu]$/.test(w))}}
+    dict=new Set(all)}
   catch{if(!gone)stage.innerHTML='<div class="play"><p class="lead">The dictionary did not load. Check your connection, then go back to the sky and open this game again.</p></div>';return}
   if(gone)return;
-  const used=new Set,log=[];let score=0,long='',c,need;
+  const used=new Set;let score=0,long='',c,need;
   board('0 words',12,`<div class="train" id="train"><div class="track" id="track" role="log" aria-label="Word chain"></div></div><form id="form" class="play" style="padding:0">${field('Your next word')}<p class="note" id="note" role="status" style="color:inherit">Pick any word to start the train.</p><button class="btn go">Send word</button></form>`);
   const inp=$('answer');
   const slide=()=>{const room=$('train').clientWidth,all=$('track').offsetWidth;$('train').classList.toggle('long',all>room);$('track').style.transform=`translateX(${all>room?room-all:(room-all)/2}px)`};
-  const show=(w,me)=>{used.add(w);log.push([w,me]);need=w.at(-1);$('track').insertAdjacentHTML('beforeend',car(w,me));slide()};
+  const show=w=>{used.add(w);need=w.at(-1);$('track').insertAdjacentHTML('beforeend',car(w));slide()};
   addEventListener('resize',slide);jobs.push(()=>removeEventListener('resize',slide));
-  const over=why=>end(score,[why,long?`longest word: ${long}`:''],log.length?`<div class="whole" aria-label="Your whole chain">${log.map(x=>car(...x)).join('')}</div>`:'');
-  const turn=()=>{inp.disabled=false;inp.value='';inp.focus({preventScroll:true})};
-  const bot=()=>{const open=w=>!used.has(w)&&w[0]===need;let o=dict.easy.filter(open);if(!o.length)o=dict.more.filter(open);if(!o.length)return over(`the computer has no word starting with ${need.toUpperCase()}`);
-    show(pick(o),0);inp.placeholder=`Starts with ${need.toUpperCase()}`;turn();
-    c=clock(Math.max(5,12-score*.35),()=>over(`time ran out on ${need.toUpperCase()}`))};
-  $('form').onsubmit=e=>{e.preventDefault();if(inp.disabled)return;const w=inp.value.trim().toLowerCase();
-    const no=!w?'Type a word first.':need&&w[0]!==need?`It has to start with ${need.toUpperCase()}.`:w.length<3?'Three letters or more.':used.has(w)?'That one is already in the chain.':!dict.all.has(w)?'Not in the dictionary. Try another.':'';
+  const over=why=>end(score,[why,long?`longest word: ${long}`:''],`<div class="whole" role="group" aria-label="Your whole chain">${[...used].map(car).join('')}</div>`);
+  $('form').onsubmit=e=>{e.preventDefault();const w=inp.value.trim().toLowerCase();
+    const no=!w?'Type a word first.':need&&w[0]!==need?`It has to start with ${need.toUpperCase()}.`:w.length<3?'Three letters or more.':used.has(w)?'That one is already in the chain.':!dict.has(w)?'Not in the dictionary. Try another.':'';
     $('note').textContent=no;$('note').style.color='';if(no){shake(inp);inp.select();return}
-    c?.stop();score++;if(w.length>long.length)long=w;$('score').textContent=count(score,'word');inp.disabled=true;show(w,1);later(bot,750)};
-  inp.placeholder='Your first word';turn();
+    c?.stop();score++;if(w.length>long.length)long=w;$('score').textContent=count(score,'word');show(w);inp.value='';inp.placeholder=`Starts with ${need.toUpperCase()}`;inp.focus({preventScroll:true});
+    c=clock(Math.max(4,12-score*.35),()=>over(`time ran out on ${need.toUpperCase()}`))};
+  inp.placeholder='Your first word';inp.focus({preventScroll:true});
 }
 
 // Simplified star patterns: points on a 100 by 100 grid, and which points join up.
@@ -275,7 +271,7 @@ const games=[
  {id:'typing',dot:1,at:[11,34],on:[14,8],side:'mr',name:'Light speed',tag:'Typing speed',unit:'wpm',run:typing,how:'Type the passage as fast and as cleanly as you can. You get 30 seconds, and only correct letters count.'},
  {id:'colour',dot:6,at:[25,20],on:[36,19],side:'t mr',name:'Red shift',tag:'Paint or word?',unit:'right',run:colour,how:'The word says one colour and is painted in another. Answer the question above it by typing or tapping. After five right, the question starts switching. A slip costs 2 seconds.'},
  {id:'stars',dot:1,at:[39,29],on:[33,32],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
- {id:'chain',dot:8,at:[54,41],on:[24,52],side:'br mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'Start with any word. The computer answers with one that starts with your last letter, then you answer with its last letter. No repeats, and your time shrinks every turn.'},
+ {id:'chain',dot:8,at:[54,41],on:[24,52],side:'br mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'Start with any word, then keep the train going: each new word starts with the last letter of the one before. No repeats, and your time shrinks every turn.'},
  {id:'tiles',dot:7,at:[56,68],on:[20,82],side:'mb',name:'Afterglow',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
  {id:'sums',dot:1,at:[76,69],on:[72,80],side:'mb',name:'Countdown',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in 45 seconds. They get harder, and a slip costs 2 seconds.'},
  {id:'shade',dot:0,at:[83,35],on:[79,47],side:'t mt',name:'Odd one out',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
@@ -286,7 +282,7 @@ const peeks={
  typing:`<span>The ferry was la<i>te, so</i></span>`,
  colour:`<b style="color:#f04fa8;font-size:1.6em">BLUE</b>`,
  stars:`<svg viewBox="0 0 190 112"><path d="M20 88L70 22L118 74L172 30" fill="none" stroke="#ffd94d" stroke-width="2.5"/>${[[20,88],[70,22],[118,74],[172,30]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff9e3"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#10174d">${[2,4,1,3][i]}</text>`).join('')}</svg>`,
- chain:`<span>${car('tiger',1)}${car('read',0)}</span>`,
+ chain:`<span>${car('tiger')}${car('read')}</span>`,
  tiles:`<span class="nine">${[0,1,0,0,0,1,1,0,0].map(x=>`<u class="${x?'on':''}"></u>`).join('')}</span>`,
  sums:`<b style="font-size:1.6em">17 + 26</b>`,
  shade:`<span class="nine">${[0,0,0,0,0,0,0,1,0].map(x=>`<u style="background:${x?'#ff9478':'#ff6b47'}"></u>`).join('')}</span>`};

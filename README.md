@@ -7,7 +7,7 @@ Seven quick brain games, one for each star of the Big Dipper. Play them all to l
 | Light speed | Typing speed, 30 seconds |
 | Red shift | Name the paint colour, not the word (then the question starts switching) |
 | Join the stars | Remember the order of the stars and draw 11 real constellations |
-| Word chain | Each word starts with the last letter of the one before, against the computer. The words link up like a train |
+| Word chain | Type words that each start with the last letter of the one before. They link up like a train |
 | Afterglow | Tile memory |
 | Countdown | Quick sums, 45 seconds |
 | Odd one out | Find the tile in a slightly different shade |
