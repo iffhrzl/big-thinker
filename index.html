@@ -89,9 +89,14 @@ header p{max-width:36ch;font-size:17px}
 .field{width:min(340px,100%);height:56px;text-align:center;font-size:22px;font-weight:600;border:2px solid #10174d;border-radius:10px;background:#fff}
 .note{min-height:24px;font-weight:600;color:#b3260c}.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;font-size:17px}
-.type{position:relative;width:100%;text-align:left}.text{height:8em;overflow:hidden;font-size:clamp(20px,2.8vw,27px);line-height:2;color:#5d6390;position:relative}
-.text .ok{color:#10174d}.text .no{color:#b3200a;background:#ffd9cd;text-decoration:underline}.text .at{box-shadow:-3px 0 0 var(--hot)}
-.type input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.type:focus-within{outline:3px solid #dde2fb;outline-offset:10px;border-radius:4px}
+/* Typing: one row slides past a cursor that stays put. --caret is where the cursor stands. */
+.type{--caret:50%;position:relative;width:100%;height:120px;border:2px solid #10174d;border-radius:20px;background:#fff;overflow:hidden;font-size:clamp(25px,3.6vw,36px);line-height:116px}
+.slot{position:absolute;inset:0;-webkit-mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}
+.text{position:absolute;left:var(--caret);top:0;white-space:pre;color:#5d6390;transition:transform .13s ease-out}
+.text i{font-style:normal}.text .now{color:#10174d;background:#ffe89a;box-shadow:0 0 0 .2em #ffe89a;border-radius:.08em}.text .ok{color:#8d94bb}.text .now .ok{color:#17803a}.text .no{color:#b3200a;background:#ffc9ba;border-radius:3px}
+.type::after{content:"";position:absolute;left:var(--caret);top:50%;width:3px;height:1.5em;margin:-.75em 0 0 -2px;border-radius:2px;background:var(--hot)}
+.type input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.type:focus-within{outline:3px solid #ffe89a;outline-offset:3px}
+@media(max-width:640px){.type{--caret:36%}}
 .rule{padding:8px 18px;border-radius:8px;background:#dde2fb;font-weight:800;font-size:18px}.rule.says{background:#10174d;color:#fff}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(440px,100%)}.keys button{min-height:50px;border:2px solid #10174d;border-radius:10px;background:#fff;font-weight:600}.keys button:hover{background:#e9edff}
 /* Word chain: each word is a carriage, its last letter in another colour. The train slides left and out of sight as it grows. */
@@ -143,12 +148,13 @@ const lines=['The lighthouse keeper reads the same book every winter.','Rain on 
 
 function typing(end){
   const text=shuffle(lines).join(' ');let keys=0,hits=0,c=null,old='';
-  board('0 wpm',30,`<p class="note" id="note">The clock starts on your first key.</p><div class="type"><div class="text" id="text" aria-hidden="true">${[...text].map(x=>`<span>${x}</span>`).join('')}</div><input id="answer" aria-label="Type the passage" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`);
-  const inp=$('answer'),box=$('text'),sp=box.children;let t0=0;
+  board('0 wpm',30,`<p class="note" id="note" style="color:inherit">The clock starts on your first key.</p><div class="type"><div class="slot"><div class="text" id="text" aria-hidden="true">${text.split(' ').map(w=>`<span class="w">${[...w].map(x=>`<i>${x}</i>`).join('')}</span>`).join('<i> </i>')}</div></div><input id="answer" aria-label="Type the row of words" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`);
+  const inp=$('answer'),box=$('text'),sp=box.querySelectorAll('i');let t0=0;
   const right=()=>[...inp.value].filter((x,i)=>x===text[i]).length;
   const wpm=s=>Math.round(right()/5/(s/60));
-  const paint=(a,b)=>{for(let i=a;i<=b&&i<sp.length;i++)sp[i].className=i<inp.value.length?(inp.value[i]===text[i]?'ok':'no'):i===inp.value.length?'at':'';
-    const at=sp[Math.min(inp.value.length,sp.length-1)],lh=sp[0].offsetHeight&&parseFloat(getComputedStyle(box).lineHeight);box.scrollTop=Math.max(0,Math.floor((at.offsetTop-sp[0].offsetTop)/lh+.2)-1)*lh};
+  const paint=(a,b)=>{for(let i=a;i<=b&&i<sp.length;i++)sp[i].className=i<inp.value.length?(inp.value[i]===text[i]?'ok':'no'):'';
+    const at=sp[Math.min(inp.value.length,sp.length-1)],word=at.closest('.w')||at.previousElementSibling;box.style.transform=`translateX(${-at.offsetLeft}px)`;
+    box.querySelector('.now')?.classList.remove('now');word.classList.add('now')};
   inp.onpaste=e=>e.preventDefault();
   inp.oninput=()=>{const v=inp.value=inp.value.replace(/[‘’]/g,"'").slice(0,text.length);
     if(!c){t0=performance.now();$('note').textContent='Go!';c=clock(30,()=>{inp.disabled=true;end(wpm(30),[`${keys?Math.round(hits/keys*100):0}% accuracy`,count(keys,'key')])})}
@@ -156,7 +162,7 @@ function typing(end){
     paint(Math.max(0,Math.min(v.length,old.length)-20),Math.max(v.length,old.length)+1);old=v;
     const s=(performance.now()-t0)/1000;if(s>2)$('score').textContent=wpm(s)+' wpm'};
   inp.onselect=inp.onclick=()=>inp.setSelectionRange(inp.value.length,inp.value.length);
-  paint(0,1);inp.focus({preventScroll:true});
+  paint(0,1);document.fonts?.ready.then(()=>paint(0,0));inp.focus({preventScroll:true});
 }
 
 const inks={red:'#d3202a',blue:'#1b5fd0',green:'#16803a',orange:'#f07c00',purple:'#7b2fbe',pink:'#f04fa8'},names=Object.keys(inks);
@@ -268,7 +274,7 @@ function shade(end){
 // at: star position on wide screens, on: on phones, side: where each label sits.
 // dot: which letter of the name the glowing dot lands on (an i, o or O).
 const games=[
- {id:'typing',dot:1,at:[11,34],on:[14,8],side:'mr',name:'Light speed',tag:'Typing speed',unit:'wpm',run:typing,how:'Type the passage as fast and as cleanly as you can. You get 30 seconds, and only correct letters count.'},
+ {id:'typing',dot:1,at:[11,34],on:[14,8],side:'mr',name:'Light speed',tag:'Typing speed',unit:'wpm',run:typing,how:'Type the highlighted word as the row slides past, spaces included. You get 30 seconds, and only correct letters count.'},
  {id:'colour',dot:6,at:[25,20],on:[36,19],side:'t mr',name:'Red shift',tag:'Paint or word?',unit:'right',run:colour,how:'The word says one colour and is painted in another. Answer the question above it by typing or tapping. After five right, the question starts switching. A slip costs 2 seconds.'},
  {id:'stars',dot:1,at:[39,29],on:[33,32],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
  {id:'chain',dot:8,at:[54,41],on:[24,52],side:'br mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'Start with any word, then keep the train going: each new word starts with the last letter of the one before. No repeats, and your time shrinks every turn.'},
