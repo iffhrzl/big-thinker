@@ -29,31 +29,29 @@ main{flex:1;display:flex;flex-direction:column}
 <style>
 #home{flex:1;position:relative}#space{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #cabin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.stop{position:absolute;inset:0;width:min(1240px,100% - 48px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:150px;align-items:center;will-change:transform,opacity}
-.stop>div{display:flex;flex-direction:column;gap:16px;align-items:flex-start}.stop .say{align-items:flex-end;text-align:right}
-.stop+.stop{visibility:hidden}.stop h1{font-size:clamp(40px,6.2vw,92px)}.stop h2{font-size:clamp(34px,4.8vw,70px)}.stop p{font-size:clamp(17px,1.8vw,22px);max-width:30ch}
+.stop{position:absolute;inset:0 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;will-change:transform,opacity}
+.stop+.stop{visibility:hidden}.stop h1{font-size:clamp(46px,10.5vw,140px);max-width:9ch}.stop h2{font-size:clamp(40px,8.6vw,112px)}.stop p{font-size:clamp(17px,1.8vw,22px);max-width:34ch}
+/* The round spot in each title where the glowing dot lands: over a dotless i, or inside an o. Sizes come from the Unbounded letters. */
+.perch{position:relative}.spot{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%}
+.spot.i{--s:.25em;left:.1585em;top:.269em}.spot.o{--s:.29em;left:.3955em;top:.7095em}.spot.O{--s:.39em;left:.482em;top:.62em}
 .stop .btn{margin-top:8px;min-width:150px;font-size:18px}.hint{color:#aeb9dc}
 .peek{min-height:112px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(22px,2.6vw,32px);font-weight:600}
 .peek b{font-family:Unbounded,Figtree,sans-serif}.peek em{font-style:normal;color:var(--star)}.peek i{font-style:normal;color:#8590b8;border-left:3px solid var(--hot);margin-left:2px;padding-left:2px}
 .peek .nine{display:grid;grid-template-columns:repeat(3,32px);gap:6px}.nine u{height:32px;border-radius:7px;background:#2b3a86}.nine .on{background:var(--star)}
 .peek svg{width:190px;height:112px;overflow:visible}
-/* The timeline: a line down the centre. flight.js moves the dots and the glowing one that jumps between them. */
+/* The glowing dot jumps from title to title (see flight.js). The small dots on the right are shortcuts to each stop. */
 #mini{position:fixed;z-index:5;inset:0;overflow:hidden;pointer-events:none;transition:opacity .5s,visibility .5s}#mini.away{opacity:0;visibility:hidden}
-.rail,.rail i,#ball,#dots button{position:absolute;left:50%;top:0}.rail{left:0;right:0;height:100%}
-.rail i{width:2px;height:100vh;height:100lvh;margin-left:-1px;background:#fff9e340;transform-origin:0 0}.rail .done{background:var(--star)}
-#dots button{pointer-events:auto;width:48px;height:48px;margin:-24px;padding:0;border:0;background:none;color:#c3cbe8;font-weight:600;font-size:16px;text-align:left}
-#dots button::before{content:"";position:absolute;inset:17px;border-radius:50%;background:#020307;border:2px solid #fff9e3;transition:transform .25s}#dots .lit::before{border-color:var(--star);background:var(--star)}
-#dots button:hover{color:#fff}#dots button:hover::before{transform:scale(1.35)}
-#dots span{position:absolute;left:46px;top:50%;transform:translateY(-50%);white-space:nowrap;transition:opacity .25s}#dots [aria-current] span{opacity:0}
-#ball{width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#fff,#ffd94d 60%,#ffb52e);box-shadow:0 0 22px 5px #ffd94d80,0 0 70px 16px #ff6b4740}
+#ball{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle at 42% 36%,#fff,#ffe07a 45%,#ffb52e);box-shadow:0 0 26px 4px #ffd94d8c,0 0 80px 14px #ff6b4738;will-change:transform}
+#dots{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid}
+#dots button{pointer-events:auto;position:relative;width:40px;height:36px;padding:0;border:0;background:none;font-size:15px;font-weight:600}
+#dots button::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#7f8ab4;transition:transform .25s,background .25s}
+#dots .lit::before{background:var(--star)}#dots button:hover::before{transform:scale(1.5)}#dots [aria-current]::before{transform:scale(1.7);background:var(--hot)}
+#dots span{position:absolute;right:38px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:4px 10px;border-radius:7px;background:#1a2358;opacity:0;pointer-events:none;transition:opacity .15s}#dots button:hover span,#dots button:focus-visible span{opacity:1}
 #skip{position:absolute;right:16px;top:16px;pointer-events:auto;background:#020307b3}
 #orbit{padding:clamp(24px,4vw,48px) 0 clamp(165px,18vw,220px);text-shadow:0 1px 8px #000}#orbit h2{font-size:clamp(32px,5.4vw,60px)}
 #orbit header,#orbit .map{transition:opacity .9s,visibility .9s}#orbit.coming header,#orbit.coming .map{opacity:0;visibility:hidden}
-@media(prefers-reduced-motion:reduce){.stop+.stop,.hint,#mini{display:none}#cabin{position:relative;height:70vh}}
-/* Narrow screens: the dot waits at the top, and the line steps aside while there is something to read. */
-@media(max-width:760px){.stop{inset:17% 16px 15%;width:auto;margin:0;display:flex;flex-direction:column;justify-content:center;gap:22px}.stop>div,.stop .say{align-items:center;text-align:center}
-.stop h1{font-size:clamp(44px,13vw,80px)}.stop h2{font-size:clamp(38px,11vw,64px)}
-.rail{-webkit-mask:linear-gradient(#000 0 17%,rgb(0 0 0/var(--gap,1)) 21% 80%,#000 85%);mask:linear-gradient(#000 0 17%,rgb(0 0 0/var(--gap,1)) 21% 80%,#000 85%)}}
+@media(prefers-reduced-motion:reduce){.stop+.stop,.hint,#mini{display:none}.spot{background:var(--star)}#cabin{position:relative;height:70vh}}
+@media(max-width:640px){#dots{right:0}.stop{inset:0 30px}}
 header{position:relative;z-index:2;width:min(1120px,100% - 32px);margin:auto;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
 header p{max-width:36ch;font-size:17px}
 .map{position:relative;z-index:1;width:min(1120px,100% - 32px);height:540px;margin:0 auto}
@@ -67,8 +65,8 @@ header p{max-width:36ch;font-size:17px}
 </style>
 <section id="home">
 <canvas id="space" aria-hidden="true"></canvas>
-<div id="flight"><div id="cabin"><div class="stop"><div class="say"><h1>The Big Thinker</h1></div><div class="try"><p>Seven quick brain games, one for each star of the Big Dipper.</p><p class="hint">Scroll to fly through them</p></div></div></div></div>
-<nav id="mini" aria-label="Flight stops"><div class="rail" id="rail"><i></i><i class="done"></i></div><div id="dots"></div><b id="ball"></b><button class="btn" id="skip" data-stop="orbit">All games</button></nav>
+<div id="flight"><div id="cabin"><div class="stop"><h1 aria-label="The Big Thinker"><span aria-hidden="true">The B<span class="perch">ı<i class="spot i"></i></span>g Thinker</span></h1><p>Seven quick brain games, one for each star of the Big Dipper.</p><p class="hint">Scroll to follow the dot</p></div></div></div>
+<nav id="mini" aria-label="Flight stops"><div id="dots"></div><b id="ball"></b><button class="btn" id="skip" data-stop="orbit">All games</button></nav>
 <div id="landing"><section id="orbit">
 <canvas id="earth" aria-hidden="true"></canvas>
 <header><h2>Seven stars to light</h2><p>Every game you play turns its star gold. Play them all and the Big Dipper is yours.</p></header>
@@ -261,14 +259,15 @@ function shade(end){
 
 // In the order of the Big Dipper, from the tip of the handle round the bowl.
 // at: star position on wide screens, on: on phones, side: where each label sits.
+// dot: which letter of the name the glowing dot lands on (an i, o or O).
 const games=[
- {id:'typing',at:[11,34],on:[14,8],side:'mr',name:'Light speed',tag:'Typing speed',unit:'wpm',run:typing,how:'Type the passage as fast and as cleanly as you can. You get 30 seconds, and only correct letters count.'},
- {id:'colour',at:[25,20],on:[36,19],side:'t mr',name:'Red shift',tag:'Paint or word?',unit:'right',run:colour,how:'The word says one colour and is painted in another. Answer the question above it by typing or tapping. After five right, the question starts switching. A slip costs 2 seconds.'},
- {id:'stars',at:[39,29],on:[33,32],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
- {id:'chain',at:[54,41],on:[24,52],side:'br mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'You are given a word. Reply with one that starts with its last letter, then the computer replies to yours. No repeats, and your time shrinks every turn.'},
- {id:'tiles',at:[56,68],on:[20,82],side:'mb',name:'Afterglow',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
- {id:'sums',at:[76,69],on:[72,80],side:'mb',name:'Countdown',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in 45 seconds. They get harder, and a slip costs 2 seconds.'},
- {id:'shade',at:[83,35],on:[79,47],side:'t mt',name:'Odd one out',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
+ {id:'typing',dot:1,at:[11,34],on:[14,8],side:'mr',name:'Light speed',tag:'Typing speed',unit:'wpm',run:typing,how:'Type the passage as fast and as cleanly as you can. You get 30 seconds, and only correct letters count.'},
+ {id:'colour',dot:6,at:[25,20],on:[36,19],side:'t mr',name:'Red shift',tag:'Paint or word?',unit:'right',run:colour,how:'The word says one colour and is painted in another. Answer the question above it by typing or tapping. After five right, the question starts switching. A slip costs 2 seconds.'},
+ {id:'stars',dot:1,at:[39,29],on:[33,32],side:'tr mr',name:'Join the stars',tag:'Remember the order',unit:'drawn',run:stars,how:'Numbers appear on the stars, then fade. Tap the stars in that order, and once you have them all they join up into a real constellation. They grow from 3 stars to 11, and you have three lives.'},
+ {id:'chain',dot:8,at:[54,41],on:[24,52],side:'br mi',name:'Word chain',tag:'Last letter goes next',unit:'words',run:chain,how:'You are given a word. Reply with one that starts with its last letter, then the computer replies to yours. No repeats, and your time shrinks every turn.'},
+ {id:'tiles',dot:7,at:[56,68],on:[20,82],side:'mb',name:'Afterglow',tag:'Tile memory',unit:'level',run:tiles,how:'Some tiles light up, then go dark. Tap the ones you saw. Each level adds a tile, and three wrong taps end the round.'},
+ {id:'sums',dot:1,at:[76,69],on:[72,80],side:'mb',name:'Countdown',tag:'Quick sums',unit:'right',run:sums,how:'Solve as many sums as you can in 45 seconds. They get harder, and a slip costs 2 seconds.'},
+ {id:'shade',dot:0,at:[83,35],on:[79,47],side:'t mt',name:'Odd one out',tag:'Spot the shade',unit:'found',run:shade,how:'Every tile is the same colour except one. Find it, and the gap gets smaller each time. You get 40 seconds, and a wrong tap costs 3.'}];
 
 const val=(g,n)=>g.unit==='level'?`Level ${n}`:g.unit==='words'?count(n,'word'):`${n} ${g.unit}`;
 // A glimpse of each game, shown as you fly up to it.
@@ -280,10 +279,11 @@ const peeks={
  tiles:`<span class="nine">${[0,1,0,0,0,1,1,0,0].map(x=>`<u class="${x?'on':''}"></u>`).join('')}</span>`,
  sums:`<b style="font-size:1.6em">17 + 26</b>`,
  shade:`<span class="nine">${[0,0,0,0,0,0,0,1,0].map(x=>`<u style="background:${x?'#ff9478':'#ff6b47'}"></u>`).join('')}</span>`};
+const perch=(name,n)=>{const c=name[n];return name.slice(0,n)+`<span class="perch">${c==='i'?'ı':c}<i class="spot ${c}"></i></span>`+name.slice(n+1)};
 const joins=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]];
 function home(){const lit=g=>best[g.id]!=null,net=(key,c)=>`<svg class="line ${c}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${joins.map(([a,b])=>`<path class="${lit(games[a])&&lit(games[b])?'lit':''}" d="M${games[a][key]}L${games[b][key]}"/>`).join('')}</svg>`;
   const intro=$('cabin').firstElementChild;$('cabin').replaceChildren(intro);
-  intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="say"><h2>${g.name}</h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p></div><div class="try"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div></div>`).join(''));
+  intro.insertAdjacentHTML('afterend',games.map(g=>`<div class="stop"><div class="peek" aria-hidden="true">${peeks[g.id]}</div><h2 aria-label="${g.name}"><span aria-hidden="true">${perch(g.name,g.dot)}</span></h2><p>${g.tag}${lit(g)?`<br>Your best: ${val(g,best[g.id])}`:''}</p><button class="btn go" data-g="${g.id}" aria-label="Play ${g.name}">Play</button></div>`).join(''));
   $('dots').innerHTML=[['Start',0],...games.map((g,i)=>[g.name,i+1,lit(g)]),['All games','orbit']].map(([name,to,on])=>`<button data-stop="${to}" class="${on?'lit':''}"><span>${name}</span></button>`).join('');
   $('map').innerHTML=net('at','d')+net('on','m')+games.map(g=>`<button class="star ${g.side} ${lit(g)?'lit':''}" data-g="${g.id}" style="--x:${g.at[0]};--y:${g.at[1]};--mx:${g.on[0]};--my:${g.on[1]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0z"/></svg><span><b>${g.name}</b>${lit(g)?'Best: '+val(g,best[g.id]):g.tag}</span></button>`).join('')}
 $('home').onclick=e=>{const b=e.target.closest('[data-g]');if(b)location.hash=b.dataset.g};
