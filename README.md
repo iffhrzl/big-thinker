@@ -18,6 +18,7 @@ Best scores are saved in the player's own browser.
 
 - `index.html`: the whole site (HTML, CSS and JavaScript, no build step)
 - `words.json`: the Word chain dictionary, most common words first
+- `animals.js`: the space crew shown on each result, and the scores that earn them
 - `flight.js`: the scroll flight through the stars, and the glowing dot that jumps from title to title
 - `earth.js`: the spinning Earth at the end of the flight
 - `earth/`: the maps wrapped around it (land and sea, city lights, clouds)
