@@ -107,8 +107,12 @@ header p{max-width:36ch;font-size:17px}
 .track .car,.track .car b{transition:background .35s,color .35s}.track .car:not(:last-child){background:#eceefa;color:#a3aacb}.track .car:not(:last-child) b{color:#a3aacb}
 .track .car:last-child{animation:hitch .45s ease-out}@keyframes hitch{from{transform:translateX(70px);opacity:0}}
 /* The flight on the result screen (see voyage.js). */
-.voyage{display:block;width:100%;height:auto;border-radius:20px;background:#060a1f}.voyage text{fill:#8f9ac6;font:600 16px Figtree,system-ui,sans-serif}.voyage .here text{fill:#ffd94d;font-weight:800}
-.hop{fill:none;stroke:#ffd94d;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.6}.orb{transition:opacity .4s}.orb.far{opacity:.42}.voyage .here .orb{animation:land .35s ease-out}@keyframes land{40%{transform:translateY(5px) scale(1.06,.94)}}
+.voyage{position:relative;width:100%;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse 60% 90% at 78% 12%,#2a1f6b8c,#0000),radial-gradient(ellipse 55% 80% at 14% 96%,#123a7a80,#0000),#050817}.voyage svg,.voyage canvas{position:absolute;inset:0;width:100%;height:100%}
+.voyage text{fill:#8f9ac6;font:600 16px Figtree,system-ui,sans-serif;transition:fill .3s}.voyage .been text{fill:#d9def5}.voyage .here text{fill:#ffd94d;font-weight:800}
+.hop{fill:none;stroke:#ffe27a;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;visibility:hidden}.hop.wide{stroke:#ffb52e;stroke-width:8;opacity:.16}
+.orb{display:none}.flat .orb{display:block;opacity:.42;transition:opacity .4s}.flat .been .orb{opacity:1}
+.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:.12}}.glint{animation:glint 3s ease-in-out infinite}@keyframes glint{0%,100%{transform:scale(.25);opacity:.25}50%{transform:scale(1);opacity:1}}
+.beam{animation:beam 1.5s ease-in-out infinite}@keyframes beam{0%,100%{transform:scale(1.15);opacity:1}50%{transform:scale(.4);opacity:.05}}.lamp{animation:lamp 1.5s ease-in-out infinite}@keyframes lamp{50%{opacity:.12}}
 .far-title{font:700 clamp(22px,3.4vw,32px)/1.15 Unbounded,Figtree,sans-serif}
 .whole{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 0;width:100%}.whole .car{font-size:clamp(14px,2.2vw,19px)}
 .peek .car{font-size:clamp(16px,2vw,24px)}
@@ -124,6 +128,7 @@ header p{max-width:36ch;font-size:17px}
 footer{background:var(--low);color:#fff9e3;padding:22px max(16px,5vw);display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}footer p{margin-right:auto}footer a{padding:10px 0}
 </style>
 <footer><p>2026 A project by Iffah Rezali</p><a href="https://iffahrezali.framer.website">Portfolio</a><a href="https://github.com/iffhrzl">GitHub</a><a href="https://iffhrzl.github.io">More projects</a></footer>
+<script src="planets.js"></script>
 <script src="voyage.js"></script>
 <script src="flight.js"></script>
 <script>
